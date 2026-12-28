@@ -77,7 +77,7 @@
   }
 
   /* Contenido principal siempre por encima del fondo */
-  body > :not(.modal):not(.neon-frame) {
+  body > :not(.modal):not(.neon-frame):not(.toast) {
     position:relative;
     z-index:1;
   }
@@ -85,8 +85,8 @@
   /* Título decorado animado */
   .title-wrap {
     position:relative;
-    margin:0 0 10px;
-    padding:10px 12px;
+    margin:8px 0 10px;
+    padding:14px 14px 12px;
     border-radius:14px;
     background:linear-gradient(135deg, rgba(48,14,29,.82), rgba(22,11,24,.88));
     border:1px solid rgba(251,113,133,.32);
@@ -109,10 +109,11 @@
   h1.galaxy-title {
     margin:0;
     font-family:"Orbitron", "Cinzel Decorative", system-ui, sans-serif;
-    font-size:clamp(17px, 4.4vw, 24px);
+    font-size:clamp(15px, 4vw, 24px);
     font-weight:900;
-    letter-spacing:.7px;
-    line-height:1.25;
+    letter-spacing:.4px;
+    line-height:1.35;
+    overflow-wrap:anywhere;
     background:linear-gradient(90deg, #ff4d79, #facc15, #e879f9, #fb7185, #ff4d79);
     background-size:260% 100%;
     -webkit-background-clip:text;
@@ -142,9 +143,10 @@
   button.sec { background:#2a1921; border:1px solid rgba(251,113,133,.22); }
   button.sm { padding:7px 11px; font-size:12px; border-radius:8px; }
   button.lite-on { background:#065f46; border-color:#34d399; color:#ecfdf5; }
+  button.fast-on { background:#7c2d12; border-color:#fb923c; color:#ffedd5; }
   a.tip { background:#10b981; color:#06281e; }
 
-  /* Sello de Álbum Completado / Última carta */
+  /* Sello de Álbum Completado / Hito / Última carta */
   .master-badge {
     display:none;
     background:linear-gradient(135deg, rgba(113,63,18,.92), rgba(136,19,55,.92));
@@ -388,9 +390,37 @@
     resize:vertical;
   }
 
-  .album-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; }
+  .album-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; flex-wrap:wrap; }
   .progress-wrap { width:100%; height:9px; background:#140b10; border-radius:999px; overflow:hidden; margin-top:8px; border:1px solid #4a2432; }
   .progress-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#be123c,#fb7185,#facc15); transition:width .3s ease; }
+
+  /* Buscador y ordenamiento del álbum */
+  .album-tools {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .album-search, .album-sort {
+    background:#140b10;
+    color:#f6f1f3;
+    border:1px solid #4a2432;
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:12px;
+    font-family:inherit;
+  }
+  .album-search {
+    flex:1 1 160px;
+    min-width:0;
+  }
+  .album-search::placeholder {
+    color:#9c838d;
+  }
+  .album-sort {
+    flex:0 1 auto;
+    cursor:pointer;
+  }
 
   .filters { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
   .filter-btn { padding:5px 10px; font-size:11px; border-radius:999px; background:#2b1921; color:#e5d3da; border:1px solid #4d2836; }
@@ -443,7 +473,7 @@
     }
   }
 
-  /* Modal reactivo a rareza + inclinación 3D */
+  /* Modal reactivo a rareza + inclinación 3D + lore */
   .modal { position:fixed; inset:0; background:rgba(12,5,8,.84); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; perspective:900px; }
   .modal.open { display:flex; }
   .modal-box {
@@ -468,6 +498,33 @@
   }
   .modal-box img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; display:block; }
   .modal-title { position:relative; z-index:3; margin-top:10px; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
+  .modal-lore { position:relative; z-index:3; margin-top:6px; font-size:12px; color:#d6bfc8; font-style:italic; line-height:1.35; }
+
+  /* Aviso suave (toast) en pantalla */
+  .toast {
+    position:fixed;
+    left:50%;
+    bottom:22px;
+    transform:translate(-50%, 16px);
+    background:rgba(24,12,18,.96);
+    color:#fef2f2;
+    border:1.5px solid #fb7185;
+    box-shadow:0 8px 24px rgba(0,0,0,.55), 0 0 14px rgba(225,29,72,.35);
+    padding:9px 15px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s ease, transform .22s ease;
+    z-index:80;
+    max-width:90vw;
+    text-align:center;
+  }
+  .toast.show {
+    opacity:1;
+    transform:translate(-50%, 0);
+  }
 
   @media (prefers-reduced-motion: reduce) {
     body::before,
@@ -499,9 +556,10 @@
   <button id="pull1">Tirar x1</button>
   <button id="pull2" class="sec">Tirar x2</button>
   <a class="btn tip" href="https://ko-fi.com/lighteli" target="_blank" rel="noopener">Apoyar al arte</a>
+  <button id="toggleFast" class="sec">Rápido: OFF</button>
   <button id="toggleBg" class="sec">Fondo: ON</button>
-  <button id="toggleSfx" class="sec">SFX: OFF</button>
-  <button id="toggleLite" class="sec">Modo iOS: AUTO</button>
+  <button id="toggleSfx" class="sec">SFX: ON</button>
+  <button id="toggleLite" class="sec">Modo iOS: OFF</button>
   <button id="reset" class="sec">Reiniciar</button>
 </div>
 
@@ -522,6 +580,7 @@
   </div>
   <div class="backup-controls">
     <button type="button" id="btnShareStreak" class="sec sm">Copiar resumen de racha</button>
+    <button type="button" id="btnShareAlbum" class="sec sm">Copiar colección completa</button>
     <button type="button" id="btnExport" class="sec sm">Copiar código de respaldo</button>
     <button type="button" id="btnToggleImport" class="sec sm">Restaurar código</button>
   </div>
@@ -535,9 +594,12 @@
   <div id="modalBox" class="modal-box" onclick="event.stopPropagation()">
     <img id="modalImg" alt="">
     <div id="modalTitle" class="modal-title"></div>
+    <div id="modalLore" class="modal-lore"></div>
     <button class="sec" style="position:relative;z-index:3;margin-top:10px;width:100%" onclick="document.getElementById('modal').classList.remove('open')">Cerrar</button>
   </div>
 </div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const RARITY_WEIGHTS = {
@@ -551,44 +613,52 @@ const RARITY_WEIGHTS = {
 };
 
 const RARITY_ORDER = ["cardone", "USR", "UR", "SSR", "SR", "R", "N"];
+const RARITY_RANK = {
+  cardone: 7,
+  USR: 6,
+  UR: 5,
+  SSR: 4,
+  SR: 3,
+  R: 2,
+  N: 1
+};
 
+/* Puedes editar el campo "lore" de cada carta cuando quieras darle una frase o descripción en el visor */
 const CARDS = [
-  { id: "c1",  name: "Card One",        rarity: "cardone", file: "1.png" },
+  { id: "c1",  name: "Card One",        rarity: "cardone", file: "1.png",  lore: "La reliquia suprema de la galaxia de lighteli." },
 
-  { id: "c2",  name: "N #1",            rarity: "N",       file: "2.png" },
-  { id: "c3",  name: "N #2",            rarity: "N",       file: "3.png" },
-  { id: "c4",  name: "N #3",            rarity: "N",       file: "4.png" },
+  { id: "c2",  name: "N #1",            rarity: "N",       file: "2.png",  lore: "Un momento cotidiano lleno de ternura estelar." },
+  { id: "c3",  name: "N #2",            rarity: "N",       file: "3.png",  lore: "Chispa tranquila antes de la próxima aventura." },
+  { id: "c4",  name: "N #3",            rarity: "N",       file: "4.png",  lore: "Pequeño destello en el refugio galáctico." },
 
-  { id: "c5",  name: "R #1",            rarity: "R",       file: "5.png" },
-  { id: "c6",  name: "R #2",            rarity: "R",       file: "6.png" },
+  { id: "c5",  name: "R #1",            rarity: "R",       file: "5.png",  lore: "Entre rosas carmesí y sueños de medianoche." },
+  { id: "c6",  name: "R #2",            rarity: "R",       file: "6.png",  lore: "Mirada serena bajo la brisa invernal." },
 
-  { id: "c14", name: "SR #2",           rarity: "SR",      file: "14.png" },
-  { id: "c7",  name: "Lightness",       rarity: "SR",      file: "7.png" },
-  { id: "c8",  name: "SSR #1",          rarity: "SSR",     file: "8.png" },
+  { id: "c14", name: "SR #2",           rarity: "SR",      file: "14.png", lore: "Elegancia carmesí lista para brillar en escena." },
+  { id: "c7",  name: "Lightness",       rarity: "SR",      file: "7.png",  lore: "Sonrisa radiante que ilumina toda la constelación." },
+  { id: "c8",  name: "SSR #1",          rarity: "SSR",     file: "8.png",  lore: "Dulzura cósmica imposible de resistir." },
 
-  { id: "c9",  name: "UR #1",           rarity: "UR",      file: "9.png" },
-  { id: "c10", name: "UR #2",           rarity: "UR",      file: "10.png" },
+  { id: "c9",  name: "UR #1",           rarity: "UR",      file: "9.png",  lore: "Noche festiva con un toque travieso." },
+  { id: "c10", name: "UR #2",           rarity: "UR",      file: "10.png", lore: "Destello estelar reservado para los más suertudos." },
 
-  { id: "c11", name: "Christmas Light", rarity: "USR",     file: "11.png" },
-  { id: "c12", name: "Divine Light",    rarity: "USR",     file: "12.png" },
-  { id: "c13", name: "Red LightRuyan",  rarity: "USR",     file: "13.png" }
+  { id: "c11", name: "Christmas Light", rarity: "USR",     file: "11.png", lore: "Edición especial navideña bañada en magia invernal." },
+  { id: "c12", name: "Divine Light",    rarity: "USR",     file: "12.png", lore: "Resplandor celestial de los confines del universo." },
+  { id: "c13", name: "Red LightRuyan",  rarity: "USR",     file: "13.png", lore: "Energía escarlata desatada en su máxima forma." }
 ];
 
 const HOLO_RARITIES = new Set(["UR", "USR", "cardone"]);
 const KEY = "gacha_album_v3";
 const META_KEY = "gacha_meta_v1";
-const LITE_KEY = "gacha_ios_lite_v1";
+const LITE_KEY = "gacha_ios_lite_v2";
+const FAST_KEY = "gacha_fast_pull_v2";
+const BG_KEY = "gacha_bg_on_v1";
+const SFX_KEY = "gacha_sfx_on_v1";
 
-/* Detección de iOS / Safari / WebKit en iPhone o iPad */
-const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-let liteSetting = localStorage.getItem(LITE_KEY) || "auto"; // "auto" | "on" | "off"
-function isLiteActive() {
-  if (liteSetting === "on") return true;
-  if (liteSetting === "off") return false;
-  return IS_IOS;
-}
+/* Modo iOS y Rápido inician en OFF por defecto; Fondo y SFX inician en ON por defecto */
+let liteActive = localStorage.getItem(LITE_KEY) === "1";
+let fastPull = localStorage.getItem(FAST_KEY) === "1";
+let bgEnabled = localStorage.getItem(BG_KEY) !== "0";
+let sfxEnabled = localStorage.getItem(SFX_KEY) !== "0";
 
 let album = JSON.parse(localStorage.getItem(KEY) || "{}");
 let meta = JSON.parse(localStorage.getItem(META_KEY) || '{"pity":0,"history":[],"lastIds":[]}');
@@ -597,13 +667,14 @@ if (!Array.isArray(meta.history)) meta.history = [];
 if (!Array.isArray(meta.lastIds)) meta.lastIds = [];
 
 let albumFilter = "all";
+let albumSort = "default";
+let albumSearch = "";
 let isDrawing = false;
-let bgEnabled = true;
-let sfxEnabled = false;
 let pulseTimer = null;
 let audioCtx = null;
+let toastTimer = null;
 
-/* Control de cola secuencial de carga de imágenes (1 por 1 en iOS / Modo Ligero) */
+/* Control de cola secuencial de carga de imágenes (1 por 1 cuando Modo iOS está ON) */
 let albumRenderSig = "";
 let queueToken = 0;
 const loadedSrcCache = new Set();
@@ -612,17 +683,42 @@ const WINDOW_LIMIT = 20;
 const WINDOW_MS = 15 * 60 * 1000;
 const WINDOW_KEY = "gacha_window_v1";
 
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 2400);
+}
+
 function applyLiteClass() {
-  const active = isLiteActive();
-  document.body.classList.toggle("ios-lite", active);
+  document.body.classList.toggle("ios-lite", liteActive);
   const btn = document.getElementById("toggleLite");
   if (!btn) return;
-  if (liteSetting === "auto") {
-    btn.textContent = active ? "Modo iOS: ON (Auto)" : "Modo iOS: OFF (Auto)";
-  } else {
-    btn.textContent = active ? "Modo iOS: ON" : "Modo iOS: OFF";
-  }
-  btn.classList.toggle("lite-on", active);
+  btn.textContent = liteActive ? "Modo iOS: ON" : "Modo iOS: OFF";
+  btn.classList.toggle("lite-on", liteActive);
+}
+
+function applyFastButton() {
+  const btn = document.getElementById("toggleFast");
+  if (!btn) return;
+  btn.textContent = fastPull ? "Rápido: ON" : "Rápido: OFF";
+  btn.classList.toggle("fast-on", fastPull);
+}
+
+function applyBgState() {
+  document.body.classList.toggle("bg-off", !bgEnabled);
+  if (!bgEnabled) document.body.classList.remove("bg-pulse");
+  const btn = document.getElementById("toggleBg");
+  if (btn) btn.textContent = bgEnabled ? "Fondo: ON" : "Fondo: OFF";
+}
+
+function applySfxState() {
+  const btn = document.getElementById("toggleSfx");
+  if (btn) btn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
 }
 
 /* Web Audio API: estrellitas y campana de rareza extrema */
@@ -683,7 +779,7 @@ function saveMeta() {
 }
 
 function triggerBgPulse(rarity) {
-  if (!bgEnabled || isLiteActive() || !HOLO_RARITIES.has(rarity)) return;
+  if (!bgEnabled || liteActive || !HOLO_RARITIES.has(rarity)) return;
   document.body.classList.add("bg-pulse");
   clearTimeout(pulseTimer);
   pulseTimer = setTimeout(() => {
@@ -717,6 +813,24 @@ function getImgPath(card) {
   return `card/${card.rarity}/${card.file}`;
 }
 
+/* Fallback automático: si un archivo está en .webp y falla, intenta .png (o viceversa) */
+function handleImgFallback(imgEl, card) {
+  const step = Number(imgEl.dataset.fbStep || "0");
+  if (step === 0) {
+    imgEl.dataset.fbStep = "1";
+    const altSrc = imgEl.src.endsWith(".webp")
+      ? imgEl.src.replace(/\.webp$/i, ".png")
+      : imgEl.src.replace(/\.png$/i, ".webp");
+    if (altSrc !== imgEl.src) {
+      imgEl.src = altSrc;
+      return;
+    }
+  }
+  imgEl.onerror = null;
+  imgEl.style.outline = "2px solid #ef4444";
+  imgEl.title = "No cargó: " + card.file;
+}
+
 function getActiveRarities() {
   return Object.keys(RARITY_WEIGHTS).filter(r => CARDS.some(c => c.rarity === r));
 }
@@ -746,9 +860,7 @@ function revealSlot(div, card, count, isNew) {
   div.innerHTML = `
     <span class="tag-last">ÚLTIMA</span>
     ${isNew ? `<span class="tag-new">¡NUEVA!</span>` : ""}
-    <img src="${src}" alt="${card.name}" loading="eager" decoding="async"
-         onload="loadedSrcCache.add('${src}')"
-         onerror="this.onerror=null; this.style.outline='2px solid #ef4444'; this.title='No cargó: ' + this.src;">
+    <img src="${src}" alt="${card.name}" loading="eager" decoding="async">
     <div class="meta">
       <div class="meta-left">
         <span class="badge b-${card.rarity}">${card.rarity}</span>
@@ -757,6 +869,12 @@ function revealSlot(div, card, count, isNew) {
       <strong>x${count}</strong>
     </div>
   `;
+  const img = div.querySelector("img");
+  img.onload = () => loadedSrcCache.add(img.currentSrc || src);
+  img.onerror = () => handleImgFallback(img, card);
+  div.style.cursor = "pointer";
+  div.onclick = () => openCardModal(card, count);
+
   requestAnimationFrame(() => div.classList.add("show"));
   triggerBgPulse(card.rarity);
   if (HOLO_RARITIES.has(card.rarity)) {
@@ -775,17 +893,17 @@ function draw(n) {
 
   if (left === 0) {
     const waitMs = WINDOW_MS - (now - recent[0]);
-    alert(`Llegaste al límite de ${WINDOW_LIMIT} tiradas. Vuelve en ${formatWait(waitMs)}.`);
+    showToast(`Límite de ${WINDOW_LIMIT} tiradas alcanzado. Vuelve en ${formatWait(waitMs)}.`);
     updateTimerTexts();
     return;
   }
   if (n > left) {
-    alert(`Solo te quedan ${left} tirada(s) en esta media hora.`);
+    showToast(`Solo te quedan ${left} tirada(s) en esta ventana.`);
     return;
   }
 
   isDrawing = true;
-  playStarSparkle(0.92);
+  if (!fastPull) playStarSparkle(0.92);
   updateTimerTexts();
 
   const stage = document.getElementById("stage");
@@ -806,13 +924,17 @@ function draw(n) {
     if (meta.history.length > 15) meta.history.length = 15;
 
     const div = document.createElement("div");
-    div.className = `slot shaking ${isHigh ? "high-tier" : ""}`;
-    div.innerHTML = `
-      <div class="capsule">
-        <div class="orb"></div>
-        <span>ABRIENDO...</span>
-      </div>
-    `;
+    if (!fastPull) {
+      div.className = `slot shaking ${isHigh ? "high-tier" : ""}`;
+      div.innerHTML = `
+        <div class="capsule">
+          <div class="orb"></div>
+          <span>ABRIENDO...</span>
+        </div>
+      `;
+    } else {
+      div.className = "slot";
+    }
     stage.appendChild(div);
   }
 
@@ -822,6 +944,15 @@ function draw(n) {
   saveMeta();
 
   const slots = Array.from(stage.children);
+  if (fastPull) {
+    picks.forEach((item, idx) => {
+      revealSlot(slots[idx], item.card, item.count, item.isNew);
+    });
+    isDrawing = false;
+    renderInfo(true);
+    return;
+  }
+
   picks.forEach((item, idx) => {
     const shakeMs = 420 + idx * 160;
     setTimeout(() => {
@@ -837,7 +968,7 @@ function draw(n) {
 /* Inclinación 3D y brillo holográfico en el modal */
 const modalBox = document.getElementById("modalBox");
 function updateModalTilt(clientX, clientY) {
-  if (isLiteActive()) return;
+  if (liteActive) return;
   const rect = modalBox.getBoundingClientRect();
   const px = (clientX - rect.left) / rect.width - 0.5;
   const py = (clientY - rect.top) / rect.height - 0.5;
@@ -865,26 +996,53 @@ function openCardModal(card, count) {
   const holoClass = HOLO_RARITIES.has(card.rarity) ? "holo" : "";
   resetModalTilt();
   modalBox.className = `modal-box r-${card.rarity} ${holoClass}`;
-  document.getElementById("modalImg").src = getImgPath(card);
+  const modalImg = document.getElementById("modalImg");
+  modalImg.dataset.fbStep = "0";
+  modalImg.onerror = () => handleImgFallback(modalImg, card);
+  modalImg.src = getImgPath(card);
   document.getElementById("modalTitle").innerHTML =
     `<span class="badge b-${card.rarity}">${card.rarity}</span><span>${card.name} · x${count}</span>`;
+  document.getElementById("modalLore").textContent = card.lore || "";
   modal.classList.add("open");
 }
 
 function matchesFilter(card, count) {
-  if (albumFilter === "owned") return count > 0;
-  if (albumFilter === "missing") return count === 0;
-  if (albumFilter === "high") return card.rarity === "USR" || card.rarity === "cardone";
+  if (albumFilter === "owned" && count <= 0) return false;
+  if (albumFilter === "missing" && count > 0) return false;
+  if (albumFilter === "dupes" && count <= 1) return false;
+  if (albumFilter === "high" && card.rarity !== "USR" && card.rarity !== "cardone") return false;
+
+  if (albumSearch.trim()) {
+    const q = albumSearch.trim().toLowerCase();
+    const unlocked = count > 0;
+    const haystack = unlocked
+      ? `${card.name} ${card.rarity} ${card.lore || ""}`.toLowerCase()
+      : `${card.rarity} ???`.toLowerCase();
+    if (!haystack.includes(q)) return false;
+  }
   return true;
 }
 
-/* Carga las imágenes del álbum de 1 en 1 para no saturar memoria/conexión en iPhone/Safari */
+function sortCardsList(list) {
+  const copy = [...list];
+  const lastSet = new Set(meta.lastIds);
+  if (albumSort === "rarity") {
+    copy.sort((a, b) => (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0));
+  } else if (albumSort === "dupes") {
+    copy.sort((a, b) => (album[b.id] || 0) - (album[a.id] || 0) || (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0));
+  } else if (albumSort === "recent") {
+    copy.sort((a, b) => (lastSet.has(b.id) ? 1 : 0) - (lastSet.has(a.id) ? 1 : 0) || (album[b.id] || 0) - (album[a.id] || 0));
+  }
+  return copy;
+}
+
+/* Carga las imágenes del álbum de 1 en 1 cuando Modo iOS está ON */
 function loadImagesSequentially(items, token) {
   let index = 0;
   function loadNext() {
     if (token !== queueToken) return;
     if (index >= items.length) return;
-    const { img, src, cardEl } = items[index++];
+    const { img, src, cardEl, card } = items[index++];
     if (loadedSrcCache.has(src)) {
       img.src = src;
       img.classList.add("loaded");
@@ -902,8 +1060,8 @@ function loadImagesSequentially(items, token) {
         img.classList.add("loaded");
         cardEl.classList.remove("img-pending");
       } else {
-        img.style.outline = "2px solid #ef4444";
-        img.title = "No cargó: " + src;
+        handleImgFallback(img, card);
+        img.classList.add("loaded");
         cardEl.classList.remove("img-pending");
       }
       setTimeout(loadNext, 55);
@@ -941,9 +1099,11 @@ function renderInfo(forceRebuild = false) {
   const sig = JSON.stringify({
     album,
     filter: albumFilter,
+    sort: albumSort,
+    search: albumSearch,
     history: meta.history,
     lastIds: meta.lastIds,
-    lite: isLiteActive()
+    lite: liteActive
   });
 
   if (!forceRebuild && sig === albumRenderSig) {
@@ -953,6 +1113,8 @@ function renderInfo(forceRebuild = false) {
 
   const owned = CARDS.filter(c => album[c.id]).length;
   const pct = Math.round((owned / CARDS.length) * 100);
+  const totalCopies = CARDS.reduce((sum, c) => sum + (album[c.id] || 0), 0);
+  const totalDupes = Math.max(0, totalCopies - owned);
 
   const highCards = CARDS.filter(c => c.rarity === "USR" || c.rarity === "cardone");
   const highOwned = highCards.filter(c => album[c.id]).length;
@@ -962,11 +1124,12 @@ function renderInfo(forceRebuild = false) {
   if (owned === CARDS.length) {
     badgeEl.textContent = "👑 ¡ÁLBUM COMPLETO (14/14)! Colección legendaria desbloqueada";
     badgeEl.classList.add("show");
-    lastBannerEl.classList.remove("show");
   } else if (highCards.length > 0 && highOwned === highCards.length) {
     badgeEl.textContent = "✨ ¡Colección USR / Card One completada!";
     badgeEl.classList.add("show");
-    lastBannerEl.classList.remove("show");
+  } else if (pct >= 50) {
+    badgeEl.textContent = `🌟 ¡Hito desbloqueado: ${pct}% del álbum reunido!`;
+    badgeEl.classList.add("show");
   } else {
     badgeEl.classList.remove("show");
   }
@@ -1001,23 +1164,56 @@ function renderInfo(forceRebuild = false) {
 
   const lastSet = new Set(meta.lastIds);
   const albumEl = document.getElementById("album");
+  const activeElId = document.activeElement && document.activeElement.id;
+  const selStart = activeElId === "albumSearchInput" ? document.activeElement.selectionStart : null;
+
   albumEl.innerHTML = `
     <div class="album-head">
       <strong>Tu álbum (${owned}/${CARDS.length})</strong>
-      <span>${pct}%</span>
+      <span>${pct}% · ${totalCopies} cartas (${totalDupes} repetidas)</span>
     </div>
     <div class="progress-wrap">
       <div class="progress-fill" style="width:${pct}%"></div>
     </div>
     <div class="rarity-breakdown">${breakdownHtml}</div>
+    <div class="album-tools">
+      <input type="search" id="albumSearchInput" class="album-search" placeholder="Buscar carta o rareza..." value="${albumSearch.replace(/"/g, "&quot;")}">
+      <select id="albumSortSelect" class="album-sort" aria-label="Ordenar álbum">
+        <option value="default" ${albumSort === "default" ? "selected" : ""}>Orden: Defecto</option>
+        <option value="rarity" ${albumSort === "rarity" ? "selected" : ""}>Orden: Rareza alta</option>
+        <option value="dupes" ${albumSort === "dupes" ? "selected" : ""}>Orden: Más repetidas</option>
+        <option value="recent" ${albumSort === "recent" ? "selected" : ""}>Orden: Recientes</option>
+      </select>
+    </div>
     <div class="filters">
       <button type="button" class="filter-btn ${albumFilter === "all" ? "active" : ""}" data-filter="all">Todas</button>
       <button type="button" class="filter-btn ${albumFilter === "owned" ? "active" : ""}" data-filter="owned">Mías</button>
       <button type="button" class="filter-btn ${albumFilter === "missing" ? "active" : ""}" data-filter="missing">Faltan</button>
+      <button type="button" class="filter-btn ${albumFilter === "dupes" ? "active" : ""}" data-filter="dupes">Repetidas (${totalDupes})</button>
       <button type="button" class="filter-btn ${albumFilter === "high" ? "active" : ""}" data-filter="high">USR / cardone</button>
     </div>
     <div class="album-grid" id="albumGrid"></div>
   `;
+
+  const searchInput = document.getElementById("albumSearchInput");
+  if (searchInput) {
+    searchInput.oninput = e => {
+      albumSearch = e.target.value;
+      renderInfo(true);
+    };
+    if (activeElId === "albumSearchInput") {
+      searchInput.focus();
+      if (typeof selStart === "number") searchInput.setSelectionRange(selStart, selStart);
+    }
+  }
+
+  const sortSelect = document.getElementById("albumSortSelect");
+  if (sortSelect) {
+    sortSelect.onchange = e => {
+      albumSort = e.target.value;
+      renderInfo(true);
+    };
+  }
 
   albumEl.querySelectorAll(".filter-btn").forEach(btn => {
     btn.onclick = () => {
@@ -1027,13 +1223,13 @@ function renderInfo(forceRebuild = false) {
   });
 
   const grid = document.getElementById("albumGrid");
-  const filtered = CARDS.filter(c => matchesFilter(c, album[c.id] || 0));
+  const filtered = sortCardsList(CARDS.filter(c => matchesFilter(c, album[c.id] || 0)));
 
   if (!filtered.length) {
-    grid.insertAdjacentHTML("beforebegin", `<div class="empty-filter">No hay cartas en este filtro todavía.</div>`);
+    grid.insertAdjacentHTML("beforebegin", `<div class="empty-filter">No hay cartas con este filtro o búsqueda.</div>`);
   }
 
-  const sequentialMode = isLiteActive();
+  const sequentialMode = liteActive;
   const queueItems = [];
   queueToken++;
 
@@ -1060,17 +1256,13 @@ function renderInfo(forceRebuild = false) {
 
     if (sequentialMode && !loadedSrcCache.has(src)) {
       item.classList.add("img-pending");
-      nodeByCardId.set(c.id, { img, src, cardEl: item });
+      nodeByCardId.set(c.id, { img, src, cardEl: item, card: c });
     } else {
       img.loading = "lazy";
       img.src = src;
       img.classList.add("loaded");
       img.onload = () => loadedSrcCache.add(src);
-      img.onerror = function() {
-        this.onerror = null;
-        this.style.outline = "2px solid #ef4444";
-        this.title = "No cargó: " + this.src;
-      };
+      img.onerror = () => handleImgFallback(img, c);
     }
 
     item.appendChild(img);
@@ -1106,31 +1298,44 @@ function renderInfo(forceRebuild = false) {
   document.getElementById("rates").innerHTML = `<strong>Probabilidades por carpeta:</strong> ${ratesTxt}`;
 }
 
+function copyTextHelper(text, okMsg, fallbackLabel) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(okMsg);
+    }).catch(() => prompt(fallbackLabel, text));
+  } else {
+    prompt(fallbackLabel, text);
+  }
+}
+
 document.getElementById("btnShareStreak").onclick = () => {
   const owned = CARDS.filter(c => album[c.id]).length;
   const last = meta.history[0];
   const lastTxt = last ? `${last.rarity} ${last.name}` : "Ninguna";
   const summary = `✨ Gachapon de la Galaxia de lighteli · Álbum: ${owned}/${CARDS.length} · Última: ${lastTxt} · Sin UR+: ${meta.pity}`;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(summary).then(() => {
-      alert("¡Resumen copiado para Discord!");
-    }).catch(() => prompt("Copia tu resumen:", summary));
-  } else {
-    prompt("Copia tu resumen:", summary);
-  }
+  copyTextHelper(summary, "¡Resumen copiado para Discord!", "Copia tu resumen:");
+};
+
+document.getElementById("btnShareAlbum").onclick = () => {
+  const owned = CARDS.filter(c => album[c.id]).length;
+  const pct = Math.round((owned / CARDS.length) * 100);
+  const totalCopies = CARDS.reduce((sum, c) => sum + (album[c.id] || 0), 0);
+  const totalDupes = Math.max(0, totalCopies - owned);
+  const lines = RARITY_ORDER.map(r => {
+    const pool = CARDS.filter(c => c.rarity === r);
+    if (!pool.length) return null;
+    const got = pool.filter(c => album[c.id]).length;
+    return `• ${r}: ${got}/${pool.length}`;
+  }).filter(Boolean).join("\\n");
+  const fullSummary = `🌌 Colección en Gachapon de la Galaxia de lighteli
+Progreso: ${owned}/${CARDS.length} (${pct}%) · Repetidas: ${totalDupes}
+${lines}`;
+  copyTextHelper(fullSummary, "¡Colección copiada para Discord!", "Copia tu colección:");
 };
 
 document.getElementById("btnExport").onclick = () => {
   const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ album, meta }))));
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(payload).then(() => {
-      alert("¡Código de respaldo copiado al portapapeles! Guárdalo en un lugar seguro.");
-    }).catch(() => {
-      prompt("Copia este código de respaldo:", payload);
-    });
-  } else {
-    prompt("Copia este código de respaldo:", payload);
-  }
+  copyTextHelper(payload, "¡Código de respaldo copiado!", "Copia este código de respaldo:");
 };
 
 document.getElementById("btnToggleImport").onclick = () => {
@@ -1160,37 +1365,38 @@ document.getElementById("btnConfirmImport").onclick = () => {
     document.getElementById("backupInput").value = "";
     document.getElementById("importArea").style.display = "none";
     renderInfo(true);
-    alert("¡Álbum restaurado con éxito!");
+    showToast("¡Álbum restaurado con éxito!");
   } catch (e) {
-    alert("El código de respaldo no es válido o está incompleto.");
+    showToast("El código de respaldo no es válido o está incompleto.");
   }
+};
+
+const toggleFastBtn = document.getElementById("toggleFast");
+toggleFastBtn.onclick = () => {
+  fastPull = !fastPull;
+  localStorage.setItem(FAST_KEY, fastPull ? "1" : "0");
+  applyFastButton();
 };
 
 const toggleBgBtn = document.getElementById("toggleBg");
 toggleBgBtn.onclick = () => {
   bgEnabled = !bgEnabled;
-  document.body.classList.toggle("bg-off", !bgEnabled);
-  if (!bgEnabled) document.body.classList.remove("bg-pulse");
-  toggleBgBtn.textContent = bgEnabled ? "Fondo: ON" : "Fondo: OFF";
+  localStorage.setItem(BG_KEY, bgEnabled ? "1" : "0");
+  applyBgState();
 };
 
 const toggleSfxBtn = document.getElementById("toggleSfx");
 toggleSfxBtn.onclick = () => {
   sfxEnabled = !sfxEnabled;
-  toggleSfxBtn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
+  localStorage.setItem(SFX_KEY, sfxEnabled ? "1" : "0");
+  applySfxState();
   if (sfxEnabled) playStarSparkle(1.18);
 };
 
 const toggleLiteBtn = document.getElementById("toggleLite");
 toggleLiteBtn.onclick = () => {
-  if (liteSetting === "auto") {
-    liteSetting = isLiteActive() ? "off" : "on";
-  } else if (liteSetting === "on") {
-    liteSetting = "off";
-  } else {
-    liteSetting = "auto";
-  }
-  localStorage.setItem(LITE_KEY, liteSetting);
+  liteActive = !liteActive;
+  localStorage.setItem(LITE_KEY, liteActive ? "1" : "0");
   applyLiteClass();
   renderInfo(true);
 };
@@ -1206,11 +1412,22 @@ document.getElementById("reset").onclick = () => {
     localStorage.removeItem(META_KEY);
     document.getElementById("stage").innerHTML = "";
     renderInfo(true);
+    showToast("Álbum e historial reiniciados.");
   }
 };
 
-applyLiteClass();
-renderInfo(true);
+window.addEventListener("error", (ev) => {
+  showToast("Aviso de script: " + (ev.message || "error"));
+});
+try {
+  applyLiteClass();
+  applyFastButton();
+  applyBgState();
+  applySfxState();
+  renderInfo(true);
+} catch (err) {
+  showToast("Error al iniciar el álbum: " + err.message);
+}
 setInterval(updateTimerTexts, 1000);
 </script>
 </html>
