@@ -479,7 +479,10 @@
 
   .album-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; margin-top:10px; }
   .a-card { position:relative; background:#180f14; border:1.5px solid #442430; border-radius:10px; padding:5px; text-align:center; cursor:pointer; }
-  .a-card.last-pull { outline:2px solid rgba(250,204,21,.72); }
+  .a-card.last-pull {
+    box-shadow:none;
+  }
+
   .a-card img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:6px; display:block; background:#0b0c10; }
   .a-card.locked { opacity:.55; cursor:default; }
   .a-card.locked img { filter:grayscale(1) brightness(.35); }
@@ -524,6 +527,91 @@
   }
 
 
+
+
+  /* Marco decorativo estilo Cheeks coloreado según la rareza */
+  .card-frame {
+    position:relative;
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .card-frame img {
+    width:100%;
+    aspect-ratio:3/4;
+    object-fit:cover;
+    display:block;
+    background:#0d0e12;
+  }
+  .card-frame::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:8px;
+    pointer-events:none;
+    z-index:2;
+    border:3px solid var(--frame-main, #94a3b8);
+    box-shadow:
+      inset 0 0 0 1.5px var(--frame-inner, rgba(255,255,255,.45)),
+      inset 0 0 14px var(--frame-glow, rgba(148,163,184,.35)),
+      0 0 10px var(--frame-glow, rgba(148,163,184,.28));
+  }
+  .card-frame::after {
+    display:none;
+  }
+  .a-card.locked .card-frame::before,
+  .a-card.locked .card-frame::after {
+    opacity:.22;
+    filter:grayscale(1);
+  }
+  .frame-N {
+    --frame-main:#9ca3af;
+    --frame-inner:rgba(229,231,235,.55);
+    --frame-glow:rgba(156,163,175,.32);
+    --frame-corner:#e5e7eb;
+    --frame-accent:rgba(243,244,246,.5);
+  }
+  .frame-R {
+    --frame-main:#38bdf8;
+    --frame-inner:rgba(186,230,253,.65);
+    --frame-glow:rgba(56,189,248,.42);
+    --frame-corner:#bae6fd;
+    --frame-accent:rgba(125,211,252,.65);
+  }
+  .frame-SR {
+    --frame-main:#f59e0b;
+    --frame-inner:rgba(254,240,138,.65);
+    --frame-glow:rgba(245,158,11,.48);
+    --frame-corner:#fef08a;
+    --frame-accent:rgba(251,191,36,.75);
+  }
+  .frame-SSR {
+    --frame-main:#fb7185;
+    --frame-inner:rgba(255,228,230,.7);
+    --frame-glow:rgba(244,63,94,.52);
+    --frame-corner:#fda4af;
+    --frame-accent:rgba(251,113,133,.78);
+  }
+  .frame-UR {
+    --frame-main:#c084fc;
+    --frame-inner:rgba(243,232,255,.72);
+    --frame-glow:rgba(192,132,252,.56);
+    --frame-corner:#e9d5ff;
+    --frame-accent:rgba(216,180,254,.82);
+  }
+  .frame-USR {
+    --frame-main:#ff2e63;
+    --frame-inner:rgba(255,204,219,.78);
+    --frame-glow:rgba(255,46,99,.64);
+    --frame-corner:#ff8fab;
+    --frame-accent:rgba(255,117,159,.88);
+  }
+  .frame-cardone {
+    --frame-main:#facc15;
+    --frame-inner:rgba(254,249,195,.9);
+    --frame-glow:rgba(250,204,21,.75);
+    --frame-corner:#fef08a;
+    --frame-accent:rgba(253,224,71,.95);
+  }
 
   /* Apartado dedicado de Favoritas */
   .fav-strip {
@@ -615,7 +703,7 @@
     color:#fff;
   }
   .a-card.is-fav {
-    box-shadow:0 0 0 2px rgba(244,114,182,.85), 0 0 14px rgba(244,114,182,.35);
+    box-shadow:0 0 8px rgba(244,114,182,.22);
   }
   .fav-star {
     position:absolute;
@@ -801,7 +889,6 @@
     <button type="button" id="btnShareStreak" class="sec sm">Copiar resumen de racha</button>
     <button type="button" id="btnShareAlbum" class="sec sm">Copiar colección completa</button>
     <button type="button" id="btnExport" class="sec sm">Copiar código de respaldo</button>
-    <button type="button" id="btnDownloadJson" class="sec sm">Descargar .json</button>
     <button type="button" id="btnToggleImport" class="sec sm">Restaurar código</button>
   </div>
   <div id="importArea" style="display:none;">
@@ -1096,7 +1183,7 @@ function revealSlot(div, card, count, isNew) {
   div.innerHTML = `
     <span class="tag-last">ÚLTIMA</span>
     ${isNew ? `<span class="tag-new">¡NUEVA!</span>` : ""}
-    <img src="${src}" alt="${card.name}" loading="eager" decoding="async">
+    <div class="card-frame frame-${card.rarity}"><img src="${src}" alt="${card.name}" loading="eager" decoding="async"></div>
     <div class="meta">
       <div class="meta-left">
         <span class="badge b-${card.rarity}">${card.rarity}</span>
@@ -1251,7 +1338,7 @@ function openCardModal(card, count) {
   const modal = document.getElementById("modal");
   const holoClass = getRarityEffectClass(card.rarity, true);
   resetModalTilt();
-  modalBox.className = `modal-box r-${card.rarity} ${holoClass}`;
+  modalBox.className = `modal-box r-${card.rarity} frame-${card.rarity} ${holoClass}`;
   const modalImg = document.getElementById("modalImg");
   modalImg.dataset.fbStep = "0";
   modalImg.onerror = () => handleImgFallback(modalImg, card);
@@ -1620,7 +1707,8 @@ function renderInfo(forceRebuild = false) {
     const src = getImgPath(c);
 
     const item = document.createElement("div");
-    item.className = "a-card " + (unlocked ? "r-" + c.rarity + (holoClass ? " " + holoClass : "") + (isLast ? " last-pull" : "") + (isFav ? " is-fav" : "") : "locked");
+    item.className = "a-card "
+      + (unlocked ? "r-" + c.rarity + (holoClass ? " " + holoClass : "") + (isLast ? " last-pull" : "") + (isFav ? " is-fav" : "") : "locked");
 
     const img = document.createElement("img");
     img.alt = unlocked ? c.name : "Bloqueada";
@@ -1637,7 +1725,10 @@ function renderInfo(forceRebuild = false) {
       img.onerror = () => handleImgFallback(img, c);
     }
 
-    item.appendChild(img);
+    const frame = document.createElement("div");
+    frame.className = `card-frame frame-${c.rarity}`;
+    frame.appendChild(img);
+    item.appendChild(frame);
     if (isFav) {
       item.insertAdjacentHTML("beforeend", `<span class="fav-star" title="Favorita">★</span>`);
     }
@@ -1711,18 +1802,6 @@ ${lines}`;
 document.getElementById("btnExport").onclick = () => {
   const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ album, meta }))));
   copyTextHelper(payload, "¡Código de respaldo copiado!", "Copia este código de respaldo:");
-};
-
-document.getElementById("btnDownloadJson").onclick = () => {
-  const data = JSON.stringify({ exportedAt: new Date().toISOString(), album, meta }, null, 2);
-  const blob = new Blob([data], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "gachapon-lighteli-respaldo.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast("Respaldo .json descargado.");
 };
 
 document.getElementById("modalFavBtn").onclick = () => {
