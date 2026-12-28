@@ -141,6 +141,7 @@
   button:disabled { opacity:.45; cursor:not-allowed; }
   button.sec { background:#2a1921; border:1px solid rgba(251,113,133,.22); }
   button.sm { padding:7px 11px; font-size:12px; border-radius:8px; }
+  button.lite-on { background:#065f46; border-color:#34d399; color:#ecfdf5; }
   a.tip { background:#10b981; color:#06281e; }
 
   /* Sello de Álbum Completado / Última carta */
@@ -262,7 +263,7 @@
     pointer-events:none;
     z-index:2;
   }
-    .modal-box.holo::after {
+  .modal-box.holo::after {
     animation:none;
     opacity:.75;
   }
@@ -281,6 +282,21 @@
     0%   { transform:translateX(-75%) rotate(8deg); }
     60%  { transform:translateX(75%) rotate(8deg); }
     100% { transform:translateX(75%) rotate(8deg); }
+  }
+
+  /* Modo Ligero iOS/Safari: evita parpadeos de composición GPU en WebKit */
+  body.ios-lite::before {
+    animation:none !important;
+    transform:none !important;
+    will-change:auto !important;
+  }
+  body.ios-lite .title-wrap::before,
+  body.ios-lite h1.galaxy-title,
+  body.ios-lite .holo::after {
+    animation:none !important;
+  }
+  body.ios-lite .holo::after {
+    display:none !important;
   }
 
   .badge {
@@ -387,9 +403,45 @@
   .a-card img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:6px; display:block; background:#0b0c10; }
   .a-card.locked { opacity:.55; cursor:default; }
   .a-card.locked img { filter:grayscale(1) brightness(.35); }
+  .a-card.img-pending img { opacity:0; }
+  .a-card img.loaded { opacity:1; transition:opacity .2s ease; }
   .a-top { position:relative; z-index:3; display:flex; align-items:center; justify-content:space-between; gap:4px; margin-top:5px; }
   .a-name { position:relative; z-index:3; font-size:11px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .a-count { font-size:10px; color:var(--muted); }
+
+  /* Pantalla amplia en PC (6-7 cartas grandes por fila aprovechando el ancho) */
+  @media (min-width: 1024px) {
+    body {
+      max-width:min(95vw, 1560px);
+      padding:24px 32px;
+    }
+    .stage {
+      grid-template-columns:repeat(6, minmax(0, 1fr));
+      gap:16px;
+    }
+    .album-grid {
+      grid-template-columns:repeat(6, minmax(0, 1fr));
+      gap:16px;
+      margin-top:14px;
+    }
+    .a-card {
+      padding:8px;
+      border-radius:12px;
+    }
+    .a-name {
+      font-size:13px;
+    }
+    .a-count {
+      font-size:12px;
+    }
+  }
+  @media (min-width: 1440px) {
+    .stage,
+    .album-grid {
+      grid-template-columns:repeat(7, minmax(0, 1fr));
+      gap:18px;
+    }
+  }
 
   /* Modal reactivo a rareza + inclinación 3D */
   .modal { position:fixed; inset:0; background:rgba(12,5,8,.84); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; perspective:900px; }
@@ -449,6 +501,7 @@
   <a class="btn tip" href="https://ko-fi.com/lighteli" target="_blank" rel="noopener">Apoyar al arte</a>
   <button id="toggleBg" class="sec">Fondo: ON</button>
   <button id="toggleSfx" class="sec">SFX: OFF</button>
+  <button id="toggleLite" class="sec">Modo iOS: AUTO</button>
   <button id="reset" class="sec">Reiniciar</button>
 </div>
 
@@ -524,6 +577,18 @@ const CARDS = [
 const HOLO_RARITIES = new Set(["UR", "USR", "cardone"]);
 const KEY = "gacha_album_v3";
 const META_KEY = "gacha_meta_v1";
+const LITE_KEY = "gacha_ios_lite_v1";
+
+/* Detección de iOS / Safari / WebKit en iPhone o iPad */
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+let liteSetting = localStorage.getItem(LITE_KEY) || "auto"; // "auto" | "on" | "off"
+function isLiteActive() {
+  if (liteSetting === "on") return true;
+  if (liteSetting === "off") return false;
+  return IS_IOS;
+}
 
 let album = JSON.parse(localStorage.getItem(KEY) || "{}");
 let meta = JSON.parse(localStorage.getItem(META_KEY) || '{"pity":0,"history":[],"lastIds":[]}');
@@ -538,9 +603,27 @@ let sfxEnabled = false;
 let pulseTimer = null;
 let audioCtx = null;
 
+/* Control de cola secuencial de carga de imágenes (1 por 1 en iOS / Modo Ligero) */
+let albumRenderSig = "";
+let queueToken = 0;
+const loadedSrcCache = new Set();
+
 const WINDOW_LIMIT = 20;
 const WINDOW_MS = 15 * 60 * 1000;
 const WINDOW_KEY = "gacha_window_v1";
+
+function applyLiteClass() {
+  const active = isLiteActive();
+  document.body.classList.toggle("ios-lite", active);
+  const btn = document.getElementById("toggleLite");
+  if (!btn) return;
+  if (liteSetting === "auto") {
+    btn.textContent = active ? "Modo iOS: ON (Auto)" : "Modo iOS: OFF (Auto)";
+  } else {
+    btn.textContent = active ? "Modo iOS: ON" : "Modo iOS: OFF";
+  }
+  btn.classList.toggle("lite-on", active);
+}
 
 /* Web Audio API: estrellitas y campana de rareza extrema */
 function getAudioCtx() {
@@ -600,7 +683,7 @@ function saveMeta() {
 }
 
 function triggerBgPulse(rarity) {
-  if (!bgEnabled || !HOLO_RARITIES.has(rarity)) return;
+  if (!bgEnabled || isLiteActive() || !HOLO_RARITIES.has(rarity)) return;
   document.body.classList.add("bg-pulse");
   clearTimeout(pulseTimer);
   pulseTimer = setTimeout(() => {
@@ -658,12 +741,14 @@ function pickCard() {
 
 function revealSlot(div, card, count, isNew) {
   const holoClass = HOLO_RARITIES.has(card.rarity) ? "holo" : "";
+  const src = getImgPath(card);
   div.className = `slot r-${card.rarity} ${holoClass}`;
   div.innerHTML = `
     <span class="tag-last">ÚLTIMA</span>
     ${isNew ? `<span class="tag-new">¡NUEVA!</span>` : ""}
-    <img src="${getImgPath(card)}" alt="${card.name}" loading="eager" decoding="async"
-         onerror="this.style.outline='2px solid #ef4444'; this.title='No cargó: ' + this.src;">
+    <img src="${src}" alt="${card.name}" loading="eager" decoding="async"
+         onload="loadedSrcCache.add('${src}')"
+         onerror="this.onerror=null; this.style.outline='2px solid #ef4444'; this.title='No cargó: ' + this.src;">
     <div class="meta">
       <div class="meta-left">
         <span class="badge b-${card.rarity}">${card.rarity}</span>
@@ -691,7 +776,7 @@ function draw(n) {
   if (left === 0) {
     const waitMs = WINDOW_MS - (now - recent[0]);
     alert(`Llegaste al límite de ${WINDOW_LIMIT} tiradas. Vuelve en ${formatWait(waitMs)}.`);
-    renderInfo();
+    updateTimerTexts();
     return;
   }
   if (n > left) {
@@ -701,7 +786,7 @@ function draw(n) {
 
   isDrawing = true;
   playStarSparkle(0.92);
-  renderInfo();
+  updateTimerTexts();
 
   const stage = document.getElementById("stage");
   stage.innerHTML = "";
@@ -743,7 +828,7 @@ function draw(n) {
       revealSlot(slots[idx], item.card, item.count, item.isNew);
       if (idx === picks.length - 1) {
         isDrawing = false;
-        renderInfo();
+        renderInfo(true);
       }
     }, shakeMs);
   });
@@ -752,6 +837,7 @@ function draw(n) {
 /* Inclinación 3D y brillo holográfico en el modal */
 const modalBox = document.getElementById("modalBox");
 function updateModalTilt(clientX, clientY) {
+  if (isLiteActive()) return;
   const rect = modalBox.getBoundingClientRect();
   const px = (clientX - rect.left) / rect.width - 0.5;
   const py = (clientY - rect.top) / rect.height - 0.5;
@@ -792,7 +878,79 @@ function matchesFilter(card, count) {
   return true;
 }
 
-function renderInfo() {
+/* Carga las imágenes del álbum de 1 en 1 para no saturar memoria/conexión en iPhone/Safari */
+function loadImagesSequentially(items, token) {
+  let index = 0;
+  function loadNext() {
+    if (token !== queueToken) return;
+    if (index >= items.length) return;
+    const { img, src, cardEl } = items[index++];
+    if (loadedSrcCache.has(src)) {
+      img.src = src;
+      img.classList.add("loaded");
+      cardEl.classList.remove("img-pending");
+      loadNext();
+      return;
+    }
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guardTimer);
+      if (ok) {
+        loadedSrcCache.add(src);
+        img.classList.add("loaded");
+        cardEl.classList.remove("img-pending");
+      } else {
+        img.style.outline = "2px solid #ef4444";
+        img.title = "No cargó: " + src;
+        cardEl.classList.remove("img-pending");
+      }
+      setTimeout(loadNext, 55);
+    };
+    const guardTimer = setTimeout(() => finish(false), 9000);
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = src;
+  }
+  loadNext();
+}
+
+/* Actualiza solo textos de tiempo/botones cada segundo sin reconstruir el DOM ni provocar parpadeos */
+function updateTimerTexts() {
+  const now = Date.now();
+  const recent = getRecentPulls(now);
+  const left = Math.max(0, WINDOW_LIMIT - recent.length);
+  const limitEl = document.getElementById("limitInfo");
+
+  if (left > 0) {
+    limitEl.textContent = `Tiradas disponibles (30 min): ${left} / ${WINDOW_LIMIT}`;
+  } else {
+    const waitMs = WINDOW_MS - (now - recent[0]);
+    limitEl.textContent = `Límite alcanzado (${WINDOW_LIMIT}/30 min). Próxima tirada en ${formatWait(waitMs)}.`;
+  }
+
+  document.getElementById("pityInfo").textContent = `Sin UR+: ${meta.pity} tirada(s)`;
+  document.getElementById("pull1").disabled = isDrawing || left < 1;
+  document.getElementById("pull2").disabled = isDrawing || left < 2;
+}
+
+function renderInfo(forceRebuild = false) {
+  updateTimerTexts();
+
+  const sig = JSON.stringify({
+    album,
+    filter: albumFilter,
+    history: meta.history,
+    lastIds: meta.lastIds,
+    lite: isLiteActive()
+  });
+
+  if (!forceRebuild && sig === albumRenderSig) {
+    return;
+  }
+  albumRenderSig = sig;
+
   const owned = CARDS.filter(c => album[c.id]).length;
   const pct = Math.round((owned / CARDS.length) * 100);
 
@@ -864,7 +1022,7 @@ function renderInfo() {
   albumEl.querySelectorAll(".filter-btn").forEach(btn => {
     btn.onclick = () => {
       albumFilter = btn.dataset.filter;
-      renderInfo();
+      renderInfo(true);
     };
   });
 
@@ -875,26 +1033,69 @@ function renderInfo() {
     grid.insertAdjacentHTML("beforebegin", `<div class="empty-filter">No hay cartas en este filtro todavía.</div>`);
   }
 
+  const sequentialMode = isLiteActive();
+  const queueItems = [];
+  queueToken++;
+
+  /* Primero encolar las desbloqueadas y luego las bloqueadas para priorizar las cartas visibles */
+  const orderedForLoad = [
+    ...filtered.filter(c => (album[c.id] || 0) > 0),
+    ...filtered.filter(c => !(album[c.id] || 0))
+  ];
+  const nodeByCardId = new Map();
+
   for (const c of filtered) {
     const count = album[c.id] || 0;
     const unlocked = count > 0;
     const holoClass = unlocked && HOLO_RARITIES.has(c.rarity) ? "holo" : "";
     const isLast = unlocked && lastSet.has(c.id);
+    const src = getImgPath(c);
+
     const item = document.createElement("div");
     item.className = "a-card " + (unlocked ? "r-" + c.rarity + (holoClass ? " " + holoClass : "") + (isLast ? " last-pull" : "") : "locked");
-    item.innerHTML = `
-      <img src="${getImgPath(c)}" alt="${unlocked ? c.name : "Bloqueada"}" loading="lazy" decoding="async"
-           onerror="this.style.outline='2px solid #ef4444'; this.title='No cargó: ' + this.src;">
+
+    const img = document.createElement("img");
+    img.alt = unlocked ? c.name : "Bloqueada";
+    img.decoding = "async";
+
+    if (sequentialMode && !loadedSrcCache.has(src)) {
+      item.classList.add("img-pending");
+      nodeByCardId.set(c.id, { img, src, cardEl: item });
+    } else {
+      img.loading = "lazy";
+      img.src = src;
+      img.classList.add("loaded");
+      img.onload = () => loadedSrcCache.add(src);
+      img.onerror = function() {
+        this.onerror = null;
+        this.style.outline = "2px solid #ef4444";
+        this.title = "No cargó: " + this.src;
+      };
+    }
+
+    item.appendChild(img);
+    item.insertAdjacentHTML("beforeend", `
       <div class="a-top">
         <span class="badge b-${c.rarity}">${c.rarity}</span>
         <span class="a-count">${unlocked ? `x${count}` : "🔒"}</span>
       </div>
       <div class="a-name">${unlocked ? c.name : "???"}</div>
-    `;
+    `);
+
     if (unlocked) {
       item.onclick = () => openCardModal(c, count);
     }
     grid.appendChild(item);
+  }
+
+  if (sequentialMode) {
+    for (const c of orderedForLoad) {
+      const entry = nodeByCardId.get(c.id);
+      if (entry) queueItems.push(entry);
+    }
+    if (queueItems.length > 0) {
+      loadImagesSequentially(queueItems, queueToken);
+    }
   }
 
   const active = getActiveRarities();
@@ -903,22 +1104,6 @@ function renderInfo() {
     .map(r => `${r}: ${((RARITY_WEIGHTS[r] / total) * 100).toFixed(1)}%`)
     .join(" · ");
   document.getElementById("rates").innerHTML = `<strong>Probabilidades por carpeta:</strong> ${ratesTxt}`;
-
-  const now = Date.now();
-  const recent = getRecentPulls(now);
-  const left = Math.max(0, WINDOW_LIMIT - recent.length);
-  const limitEl = document.getElementById("limitInfo");
-
-  if (left > 0) {
-    limitEl.textContent = `Tiradas disponibles (30 min): ${left} / ${WINDOW_LIMIT}`;
-  } else {
-    const waitMs = WINDOW_MS - (now - recent[0]);
-    limitEl.textContent = `Límite alcanzado (${WINDOW_LIMIT}/30 min). Próxima tirada en ${formatWait(waitMs)}.`;
-  }
-
-  document.getElementById("pityInfo").textContent = `Sin UR+: ${meta.pity} tirada(s)`;
-  document.getElementById("pull1").disabled = isDrawing || left < 1;
-  document.getElementById("pull2").disabled = isDrawing || left < 2;
 }
 
 document.getElementById("btnShareStreak").onclick = () => {
@@ -974,7 +1159,7 @@ document.getElementById("btnConfirmImport").onclick = () => {
     saveMeta();
     document.getElementById("backupInput").value = "";
     document.getElementById("importArea").style.display = "none";
-    renderInfo();
+    renderInfo(true);
     alert("¡Álbum restaurado con éxito!");
   } catch (e) {
     alert("El código de respaldo no es válido o está incompleto.");
@@ -996,6 +1181,20 @@ toggleSfxBtn.onclick = () => {
   if (sfxEnabled) playStarSparkle(1.18);
 };
 
+const toggleLiteBtn = document.getElementById("toggleLite");
+toggleLiteBtn.onclick = () => {
+  if (liteSetting === "auto") {
+    liteSetting = isLiteActive() ? "off" : "on";
+  } else if (liteSetting === "on") {
+    liteSetting = "off";
+  } else {
+    liteSetting = "auto";
+  }
+  localStorage.setItem(LITE_KEY, liteSetting);
+  applyLiteClass();
+  renderInfo(true);
+};
+
 document.getElementById("pull1").onclick = () => draw(1);
 document.getElementById("pull2").onclick = () => draw(2);
 document.getElementById("reset").onclick = () => {
@@ -1006,10 +1205,12 @@ document.getElementById("reset").onclick = () => {
     localStorage.removeItem(KEY);
     localStorage.removeItem(META_KEY);
     document.getElementById("stage").innerHTML = "";
-    renderInfo();
+    renderInfo(true);
   }
 };
-renderInfo();
-setInterval(renderInfo, 1000);
+
+applyLiteClass();
+renderInfo(true);
+setInterval(updateTimerTexts, 1000);
 </script>
 </html>
