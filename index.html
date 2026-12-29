@@ -1002,6 +1002,9 @@ const RARITY_RANK = {
 /* Puedes editar el campo "lore" de cada carta cuando quieras darle una frase o descripción en el visor */
 const CARDS = [
   { id: "c1",  name: "Lighteli",        rarity: "cardone", file: "1.png",  lore: "La reliquia suprema de la galaxia de lighteli." },
+  { id: "c15", name: "Ness",            rarity: "cardone", file: "file_00000000c4c491f58f91d74d248d7aaa.png", lore: "Edición especial de la constelación Card One." },
+  { id: "c16", name: "Lorel vt",        rarity: "cardone", file: "file_00000000d6e491f5b700b2b2ff2960a9.png", lore: "Aparición estelar en la bóveda Card One." },
+  { id: "c17", name: "LeryGo",          rarity: "cardone", file: "file_00000000736491f5910eecc6fa657cbf.png", lore: "Reliquia de impulso en la galaxia Card One." },
 
   { id: "c2",  name: "RamEli",            rarity: "N",       file: "2.png",  lore: "Un momento cotidiano lleno de ternura estelar." },
   { id: "c3",  name: "N #2",            rarity: "N",       file: "3.png",  lore: "Chispa tranquila antes de la próxima aventura." },
@@ -1070,7 +1073,7 @@ let queueToken = 0;
 const loadedSrcCache = new Set();
 
 const LIMIT_OPT_KEY = "gacha_pull_limit_v1";
-let pullLimit = Number(localStorage.getItem(LIMIT_OPT_KEY)) === 15 ? 15 : 1000;
+let pullLimit = Number(localStorage.getItem(LIMIT_OPT_KEY)) === 15 ? 15 : 20;
 function getPullLimit() { return pullLimit; }
 const WINDOW_MS = 15 * 60 * 1000;
 const WINDOW_KEY = "gacha_window_v1";
@@ -1580,7 +1583,7 @@ function renderInfo(forceRebuild = false) {
   const lastBannerEl = document.getElementById("lastCardBanner");
 
   if (owned === CARDS.length) {
-    badgeEl.textContent = "👑 ¡ÁLBUM COMPLETO (14/14)! Colección legendaria desbloqueada";
+    badgeEl.textContent = `👑 ¡ÁLBUM COMPLETO (${CARDS.length}/${CARDS.length})! Colección legendaria desbloqueada`;
     badgeEl.classList.add("show");
   } else if (highCards.length > 0 && highOwned === highCards.length) {
     badgeEl.textContent = "✨ ¡Colección USR / Card One completada!";
