@@ -931,7 +931,6 @@
   <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#fda4af;">
     Límite:
     <select id="pullLimitSelect" class="limit-select" aria-label="Límite de tiradas">
-      <option value="15">15 tiradas</option>
       <option value="20">20 tiradas</option>
     </select>
   </label>
@@ -979,11 +978,11 @@
 
 <script>
 const RARITY_WEIGHTS = {
-  cardone: 0.2,
-  USR: 1.3,
-  UR: 3,
-  SSR: 6.5,
-  SR: 13,
+  cardone: 0.1,
+  USR: 1.1,
+  UR: 2.1,
+  SSR: 4.3,
+  SR: 10,
   R: 24,
   N: 52
 };
@@ -1001,28 +1000,55 @@ const RARITY_RANK = {
 
 /* Puedes editar el campo "lore" de cada carta cuando quieras darle una frase o descripción en el visor */
 const CARDS = [
-  { id: "c1",  name: "Lighteli",        rarity: "cardone", file: "1.png",  lore: "La reliquia suprema de la galaxia de lighteli." },
-  { id: "c15", name: "Ness",            rarity: "cardone", file: "file_00000000c4c491f58f91d74d248d7aaa.png", lore: "Edición especial de la constelación Card One." },
-  { id: "c16", name: "Lorel vt",        rarity: "cardone", file: "file_00000000d6e491f5b700b2b2ff2960a9.png", lore: "Aparición estelar en la bóveda Card One." },
-  { id: "c17", name: "LeryGo",          rarity: "cardone", file: "file_00000000736491f5910eecc6fa657cbf.png", lore: "Reliquia de impulso en la galaxia Card One." },
-
-  { id: "c2",  name: "RamEli",            rarity: "N",       file: "2.png",  lore: "Un momento cotidiano lleno de ternura estelar." },
-  { id: "c3",  name: "N #2",            rarity: "N",       file: "3.png",  lore: "Chispa tranquila antes de la próxima aventura." },
-  { id: "c4",  name: "Cheeks",            rarity: "N",       file: "4.png",  lore: "Pequeño destello en el refugio galáctico." },
-
-  { id: "c5",  name: "ligh Dream",            rarity: "R",       file: "5.png",  lore: "Entre rosas carmesí y sueños de medianoche." },
-  { id: "c6",  name: "YukEli",            rarity: "R",       file: "6.png",  lore: "Mirada serena bajo la brisa invernal." },
-
-  { id: "c14", name: "Light crimson",           rarity: "SR",      file: "14.png", lore: "Elegancia carmesí lista para brillar en escena." },
-  { id: "c7",  name: "Lightness",       rarity: "SR",      file: "7.png",  lore: "Sonrisa radiante que ilumina toda la constelación." },
-  { id: "c8",  name: "lighcandy",          rarity: "SSR",     file: "8.png",  lore: "Dulzura cósmica imposible de resistir." },
-
-  { id: "c9",  name: "EliSpoon",           rarity: "UR",      file: "9.png",  lore: "Noche festiva con un toque travieso." },
-  { id: "c10", name: "CondEli",           rarity: "UR",      file: "10.png", lore: "Destello estelar reservado para los más suertudos." },
-
-  { id: "c11", name: "Christmas Light", rarity: "USR",     file: "11.png", lore: "Edición especial navideña bañada en magia invernal." },
-  { id: "c12", name: "RosEli",    rarity: "USR",     file: "12.png", lore: "Resplandor celestial de los confines del universo." },
-  { id: "c13", name: "Red LightRuyan",  rarity: "USR",     file: "13.png", lore: "Energía escarlata desatada en su máxima forma." }
+  { id: "c1",    name: "Lighteli",        rarity: "cardone", file: "1.png",    lore: "La reliquia suprema de la galaxia de lighteli." },
+  { id: "c23",   name: "LighteliVT v2",   rarity: "cardone", file: "23.png",   lore: "VT2 de Lighteli." },
+  { id: "c24",   name: "KissRose",        rarity: "cardone", file: "24.png",   lore: "Besos a las rosas." },
+  { id: "c2",    name: "RamEli",          rarity: "N",       file: "2.png",    lore: "Un momento cotidiano lleno de ternura estelar." },
+  { id: "c3",    name: "N",               rarity: "N",       file: "3.png",    lore: "Chispa tranquila antes de la próxima aventura." },
+  { id: "c4",    name: "Cheeks",          rarity: "N",       file: "4.png",    lore: "Pequeño destello en el refugio galáctico." },
+  { id: "c5",    name: "ligh Dream",      rarity: "R",       file: "5.png",    lore: "Entre rosas carmesí y sueños de medianoche." },
+  { id: "c6",    name: "YukEli",          rarity: "R",       file: "6.png",    lore: "Mirada serena bajo la brisa invernal." },
+  { id: "c14",   name: "Light crimson",   rarity: "SR",      file: "14.png",   lore: "Elegancia carmesí lista para brillar en escena." },
+  { id: "c7",    name: "Lightness",       rarity: "SR",      file: "7.png",    lore: "Sonrisa radiante que ilumina toda la constelación." },
+  { id: "c8",    name: "lighcandy",       rarity: "SSR",     file: "8.png",    lore: "Dulzura cósmica imposible de resistir." },
+  { id: "c9",    name: "EliSpoon",        rarity: "UR",      file: "9.png",    lore: "Noche festiva con un toque travieso." },
+  { id: "c10",   name: "CondEli",         rarity: "UR",      file: "10.png",   lore: "Destello estelar reservado para los más suertudos." },
+  { id: "c11",   name: "Christmas Light", rarity: "USR",     file: "11.png",   lore: "Edición especial navideña bañada en magia invernal." },
+  { id: "c12",   name: "RosEli",          rarity: "USR",     file: "12.png",   lore: "Resplandor celestial de los confines del universo." },
+  { id: "c13",   name: "Red LightRuyan",  rarity: "USR",     file: "13.png",   lore: "Energía escarlata desatada en su máxima forma." },
+  { id: "c15",   name: "Elis",            rarity: "N",       file: "15.png",   lore: "Nuevo destello en la carpeta N." },
+  { id: "c29_n", name: "The Dramas",      rarity: "N",       file: "29.png",   lore: "Variante de 29.png en la carpeta N." },
+  { id: "c25",   name: "Snowyday",        rarity: "R",       file: "25.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c26",   name: "ClausEli",        rarity: "R",       file: "26.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c27",   name: "SmilEli",         rarity: "R",       file: "27.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c20",   name: "CryEli",          rarity: "SR",      file: "20.png",   lore: "Nueva carta en la carpeta SR." },
+  { id: "c28",   name: "PhotoLight",      rarity: "SR",      file: "28.png",   lore: "Nueva carta en la carpeta SR." },
+  { id: "c17",   name: "Elibeth",         rarity: "SSR",     file: "17.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c21_1", name: "Happylight",      rarity: "SSR",     file: "21-1.png", lore: "Nueva carta en la carpeta SSR." },
+  { id: "c30",   name: "December meal",   rarity: "SSR",     file: "30.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c16",   name: "Hellblade Eli",   rarity: "UR",      file: "16.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c18",   name: "Lighmei",         rarity: "UR",      file: "18.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c22",   name: "Darklight",       rarity: "UR",      file: "22.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c19",   name: "KitsuEli",        rarity: "USR",     file: "19.png",   lore: "lighteli." },
+  { id: "c29",   name: "Eat Eli",         rarity: "USR",     file: "29.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c31",   name: "cardone #31",     rarity: "cardone", file: "31.png",   lore: "Nueva reliquia en cardone." },
+  { id: "c34",   name: "N #34",           rarity: "N",       file: "34.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c47",   name: "N #47",           rarity: "N",       file: "47.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c48",   name: "N #48",           rarity: "N",       file: "48.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c49",   name: "N #49",           rarity: "N",       file: "49.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c50",   name: "N #50",           rarity: "N",       file: "50.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c38",   name: "R #38",           rarity: "R",       file: "38.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c39",   name: "SR #39",          rarity: "SR",      file: "39.png",   lore: "Nueva carta en la carpeta SR." },
+  { id: "c33",   name: "SSR #33",         rarity: "SSR",     file: "33.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c40",   name: "SSR #40",         rarity: "SSR",     file: "40.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c41",   name: "SSR #41",         rarity: "SSR",     file: "41.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c43",   name: "UR #43",          rarity: "UR",      file: "43.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c44",   name: "UR #44",          rarity: "UR",      file: "44.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c46",   name: "UR #46",          rarity: "UR",      file: "46.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c32",   name: "USR #32",         rarity: "USR",     file: "32.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c36",   name: "USR #36",         rarity: "USR",     file: "36.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c37",   name: "USR #37",         rarity: "USR",     file: "37.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c42",   name: "USR #42",         rarity: "USR",     file: "42.png",   lore: "Nueva carta en la carpeta USR." },
 ];
 
 const HOLO_RARITIES = new Set(["UR", "USR", "cardone"]);
@@ -1073,7 +1099,7 @@ let queueToken = 0;
 const loadedSrcCache = new Set();
 
 const LIMIT_OPT_KEY = "gacha_pull_limit_v1";
-let pullLimit = Number(localStorage.getItem(LIMIT_OPT_KEY)) === 15 ? 15 : 500;
+let pullLimit = Number(localStorage.getItem(LIMIT_OPT_KEY)) === 15 ? 15 : 2000;
 function getPullLimit() { return pullLimit; }
 const WINDOW_MS = 15 * 60 * 1000;
 const WINDOW_KEY = "gacha_window_v1";
