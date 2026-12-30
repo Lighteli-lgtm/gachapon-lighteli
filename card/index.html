@@ -1,0 +1,2106 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gachapon de la Galaxia de lighteli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#12090d;
+    --card:#1f1419;
+    --txt:#f6f1f3;
+    --muted:#b8a3ab;
+  }
+  html, body {
+    min-height:100dvh;
+    margin:0;
+    background:var(--bg);
+    overflow-x:hidden;
+  }
+  body {
+    font-family:system-ui,sans-serif;
+    color:var(--txt);
+    padding:20px 18px;
+    max-width:740px;
+    margin-inline:auto;
+    position:relative;
+  }
+
+  /* Fondo rojo combinado animado */
+  body::before {
+    content:"";
+    position:fixed;
+    inset:-14%;
+    z-index:0;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(225,29,72,.38), transparent 46%),
+      radial-gradient(circle at 84% 20%, rgba(245,158,11,.18), transparent 44%),
+      radial-gradient(circle at 52% 88%, rgba(136,19,55,.52), transparent 56%),
+      linear-gradient(160deg, #1d0b13 0%, #12090d 55%, #1a0b12 100%);
+    animation:redBgDrift 22s ease-in-out infinite alternate;
+    transform:translate3d(0,0,0) scale(1.04);
+    transition:opacity .25s ease, filter .35s ease;
+    will-change:transform, filter;
+  }
+  body.bg-off::before {
+    animation-play-state:paused;
+    opacity:.16;
+    filter:saturate(.35);
+  }
+  body.bg-pulse::before {
+    filter:brightness(1.55) saturate(1.35);
+  }
+  @keyframes redBgDrift {
+    0%   { transform:translate3d(-2%, -1.5%, 0) scale(1.04); }
+    50%  { transform:translate3d(1.8%, 1.2%, 0) scale(1.09); }
+    100% { transform:translate3d(2.4%, -1.8%, 0) scale(1.06); }
+  }
+
+  /* Marco neón rojo fino por CSS */
+  .neon-frame {
+    position:fixed;
+    inset:6px;
+    border:2px solid #ff2e63;
+    border-radius:16px;
+    box-shadow:
+      0 0 12px rgba(255,46,99,.75),
+      inset 0 0 14px rgba(255,46,99,.45);
+    pointer-events:none;
+    z-index:40;
+    transition:opacity .25s ease;
+  }
+  body.bg-off .neon-frame {
+    opacity:.25;
+  }
+
+  /* Contenido principal siempre por encima del fondo */
+  body > :not(.modal):not(.neon-frame):not(.toast) {
+    position:relative;
+    z-index:1;
+  }
+
+  /* Título decorado animado */
+  .title-wrap {
+    position:relative;
+    margin:8px 0 10px;
+    padding:14px 14px 12px;
+    border-radius:14px;
+    background:linear-gradient(135deg, rgba(48,14,29,.82), rgba(22,11,24,.88));
+    border:1px solid rgba(251,113,133,.32);
+    box-shadow:0 0 22px rgba(225,29,72,.22), inset 0 0 16px rgba(192,132,252,.12);
+    overflow:hidden;
+  }
+  .title-wrap::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(110deg, transparent 20%, rgba(255,255,255,.16) 48%, transparent 75%);
+    transform:translateX(-120%);
+    animation:titleShine 5.5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes titleShine {
+    0%, 72% { transform:translateX(-120%); }
+    100%    { transform:translateX(140%); }
+  }
+  h1.galaxy-title {
+    margin:0;
+    font-family:"Orbitron", "Cinzel Decorative", system-ui, sans-serif;
+    font-size:clamp(15px, 4vw, 24px);
+    font-weight:900;
+    letter-spacing:.4px;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+    background:linear-gradient(90deg, #ff4d79, #facc15, #e879f9, #fb7185, #ff4d79);
+    background-size:260% 100%;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:galaxyFlow 6s linear infinite;
+    filter:drop-shadow(0 0 10px rgba(255,46,99,.42));
+  }
+  .title-sub {
+    margin-top:4px;
+    font-size:10px;
+    letter-spacing:1.8px;
+    text-transform:uppercase;
+    color:#fda4af;
+    opacity:.9;
+    font-weight:700;
+  }
+  @keyframes galaxyFlow {
+    0%   { background-position:0% 50%; }
+    100% { background-position:260% 50%; }
+  }
+
+  .note { font-size:12px; color:var(--muted); background:rgba(28,16,22,.88); border:1px solid rgba(244,63,94,.18); padding:10px 12px; border-radius:10px; margin-bottom:14px; line-height:1.4; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  button, a.btn { border:0; border-radius:10px; padding:10px 14px; font-weight:600; font-size:14px; cursor:pointer; background:#e11d48; color:#fff; text-decoration:none; display:inline-block; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.sec { background:#2a1921; border:1px solid rgba(251,113,133,.22); }
+  button.sm { padding:7px 11px; font-size:12px; border-radius:8px; }
+  button.lite-on { background:#065f46; border-color:#34d399; color:#ecfdf5; }
+  button.fast-on { background:#7c2d12; border-color:#fb923c; color:#ffedd5; }
+  a.tip { background:#10b981; color:#06281e; }
+
+  /* Sello de Álbum Completado / Hito / Última carta */
+  .master-badge {
+    display:none;
+    background:linear-gradient(135deg, rgba(113,63,18,.92), rgba(136,19,55,.92));
+    border:1.5px solid #facc15;
+    box-shadow:0 0 18px rgba(250,204,21,.35);
+    color:#fef08a;
+    padding:10px 12px;
+    border-radius:12px;
+    margin-bottom:14px;
+    font-size:13px;
+    font-weight:700;
+    text-align:center;
+  }
+  .master-badge.show { display:block; }
+  .last-card-banner {
+    display:none;
+    background:linear-gradient(135deg, rgba(76,29,149,.78), rgba(190,24,93,.78));
+    border:1.5px solid #f472b6;
+    color:#fce7f3;
+    padding:9px 12px;
+    border-radius:12px;
+    margin-bottom:14px;
+    font-size:12px;
+    font-weight:700;
+    text-align:center;
+  }
+  .last-card-banner.show { display:block; }
+
+  /* Barra de estado: tiradas + mala racha */
+  .stats-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .pity-tag {
+    font-size:11px;
+    font-weight:700;
+    color:#fda4af;
+    background:rgba(244,63,94,.14);
+    border:1px solid rgba(244,63,94,.28);
+    padding:3px 8px;
+    border-radius:999px;
+  }
+
+  .stage { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; min-height:40px; }
+  .slot { position:relative; overflow:hidden; background:rgba(31,20,25,.94); border-radius:12px; padding:7px; border:2px solid #472a35; opacity:0; transform:translateY(6px); transition:opacity .18s,transform .18s; }
+  .slot.show { opacity:1; transform:none; }
+  .slot img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:8px; display:block; background:#0d0e12; }
+  .tag-new { position:absolute; top:13px; right:13px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; background:#22c55e; color:#052e16; z-index:3; }
+  .tag-last { position:absolute; top:13px; left:13px; padding:2px 7px; border-radius:999px; font-size:9px; font-weight:800; background:rgba(250,204,21,.92); color:#291504; z-index:3; }
+
+  /* Cápsula previa y sacudida */
+  .capsule {
+    aspect-ratio:3/4;
+    border-radius:8px;
+    background:radial-gradient(circle at 30% 25%, #6b1d34, #1b0d14 74%);
+    border:1px dashed rgba(253,164,175,.32);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    color:#ffe4e9;
+    font-weight:800;
+    font-size:12px;
+    letter-spacing:.4px;
+  }
+  .capsule .orb {
+    width:42px;
+    height:42px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#fb7185,#e11d48,#facc15);
+    box-shadow:0 0 18px rgba(244,63,94,.6);
+  }
+  .slot.shaking { opacity:1; transform:none; animation:capsuleShake .14s ease-in-out infinite; }
+  .slot.shaking.high-tier { animation:capsuleShakeHigh .11s ease-in-out infinite; border-color:#facc15; box-shadow:0 0 18px rgba(250,204,21,.45); }
+  @keyframes capsuleShake {
+    0%,100% { transform:translate(0,0) rotate(0deg); }
+    25%     { transform:translate(-3px,1px) rotate(-2deg); }
+    50%     { transform:translate(3px,-1px) rotate(2deg); }
+    75%     { transform:translate(-2px,-2px) rotate(-1.5deg); }
+  }
+  @keyframes capsuleShakeHigh {
+    0%,100% { transform:translate(0,0) rotate(0deg) scale(1.02); }
+    25%     { transform:translate(-5px,2px) rotate(-3.5deg) scale(1.04); }
+    50%     { transform:translate(5px,-2px) rotate(3.5deg) scale(1.04); }
+    75%     { transform:translate(-4px,-2px) rotate(-2.5deg) scale(1.03); }
+  }
+
+  .r-N        { border-color:#7d8597; }
+  .r-R        { border-color:#38bdf8; }
+  .r-SR       { border-color:#f59e0b; box-shadow:0 0 10px rgba(245,158,11,.22); }
+  .r-SSR      { border-color:#f43f5e; box-shadow:0 0 12px rgba(244,63,94,.28); }
+  .r-UR       { border-color:#c084fc; box-shadow:0 0 14px rgba(192,132,252,.35); }
+  .r-USR      { border-color:#ff2e63; box-shadow:0 0 16px rgba(255,46,99,.42); }
+  .r-cardone  { border-color:#facc15; box-shadow:0 0 18px rgba(250,204,21,.52); }
+
+  /* Festejo al sacar cardone / USR (solo en el escenario) */
+  .celebrate-burst {
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:5;
+  }
+  .celebrate-burst span {
+    position:absolute;
+    left:50%;
+    top:42%;
+    width:7px;
+    height:7px;
+    border-radius:2px;
+    background:var(--c, #facc15);
+    box-shadow:0 0 6px var(--c, #facc15);
+    animation:confettiPop 1.05s cubic-bezier(.16,.84,.36,1) forwards;
+  }
+  @keyframes confettiPop {
+    0% {
+      opacity:1;
+      transform:translate(-50%, -50%) scale(.5) rotate(0deg);
+    }
+    75% {
+      opacity:1;
+    }
+    100% {
+      opacity:0;
+      transform:translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(1.1) rotate(var(--rot, 240deg));
+    }
+  }
+  .slot.celebrate-hit {
+    animation:celebrateGlow 1.15s ease-out;
+  }
+  @keyframes celebrateGlow {
+    0%   { transform:scale(1.06); filter:brightness(1.65); }
+    45%  { transform:scale(1.02); filter:brightness(1.2); }
+    100% { transform:scale(1); filter:brightness(1); }
+  }
+  body.ios-lite .celebrate-burst {
+    display:none !important;
+  }
+
+  /* Brillo holográfico / shimmer solo en rarezas altas */
+  .holo { position:relative; overflow:hidden; }
+  .holo::after {
+    content:"";
+    position:absolute;
+    inset:-40% -60%;
+    background:linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255,255,255,.14) 44%,
+      rgba(251,113,133,.32) 50%,
+      rgba(250,204,21,.26) 56%,
+      transparent 65%
+    );
+    transform:translate(var(--holo-x, -75%), var(--holo-y, 0%)) rotate(8deg);
+    animation:holoSweep 3.4s ease-in-out infinite;
+    pointer-events:none;
+    z-index:2;
+  }
+  .modal-box.holo::after {
+    animation:none;
+    opacity:.75;
+  }
+  .r-cardone.holo::after {
+    background:linear-gradient(
+      115deg,
+      transparent 33%,
+      rgba(254,240,138,.25) 45%,
+      rgba(255,255,255,.45) 50%,
+      rgba(250,204,21,.32) 55%,
+      transparent 67%
+    );
+    animation-duration:2.5s;
+  }
+
+  /* Brillo suave para SR y SSR (un nivel por debajo de UR/USR) */
+  .shimmer-soft { position:relative; overflow:hidden; }
+  .shimmer-soft::after {
+    content:"";
+    position:absolute;
+    inset:-35% -55%;
+    background:linear-gradient(
+      115deg,
+      transparent 38%,
+      rgba(255,255,255,.08) 47%,
+      rgba(253,224,71,.16) 50%,
+      rgba(251,113,133,.12) 53%,
+      transparent 62%
+    );
+    transform:translateX(-70%) rotate(8deg);
+    animation:softSweep 4.6s ease-in-out infinite;
+    pointer-events:none;
+    z-index:2;
+  }
+  @keyframes softSweep {
+    0%, 62% { transform:translateX(-70%) rotate(8deg); }
+    100%    { transform:translateX(70%) rotate(8deg); }
+  }
+  body.ios-lite .shimmer-soft::after {
+    animation:none !important;
+    display:none !important;
+  }
+
+  /* Resplandor y brillo animado en el contorno de cardone */
+  .r-cardone {
+    animation:cardoneAura 2.4s ease-in-out infinite;
+  }
+  .modal-box.r-cardone {
+    border-color:#fde047;
+    animation:cardoneAura 2.4s ease-in-out infinite, modalGoldPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes cardoneAura {
+    0%, 100% {
+      border-color:#facc15;
+      box-shadow:0 0 14px rgba(250,204,21,.48), 0 0 26px rgba(251,113,133,.22);
+    }
+    50% {
+      border-color:#fef9c3;
+      box-shadow:0 0 22px rgba(254,240,138,.92), 0 0 38px rgba(245,158,11,.45);
+    }
+  }
+  body.ios-lite .r-cardone {
+    animation:none !important;
+  }
+  @keyframes holoSweep {
+    0%   { transform:translateX(-75%) rotate(8deg); }
+    60%  { transform:translateX(75%) rotate(8deg); }
+    100% { transform:translateX(75%) rotate(8deg); }
+  }
+
+  /* Modo Ligero iOS/Safari: evita parpadeos de composición GPU en WebKit */
+  body.ios-lite::before {
+    animation:none !important;
+    transform:none !important;
+    will-change:auto !important;
+  }
+  body.ios-lite .title-wrap::before,
+  body.ios-lite h1.galaxy-title,
+  body.ios-lite .holo::after {
+    animation:none !important;
+  }
+  body.ios-lite .holo::after {
+    display:none !important;
+  }
+
+  .badge {
+    display:inline-block;
+    font-size:10px;
+    font-weight:800;
+    padding:2px 6px;
+    border-radius:999px;
+    line-height:1;
+    letter-spacing:.3px;
+    flex-shrink:0;
+    background:#36202b;
+    color:#f6e7ec;
+  }
+  .b-N       { background:#333949; color:#d2d8e8; }
+  .b-R       { background:#0c4a6e; color:#7dd3fc; }
+  .b-SR      { background:#78350f; color:#fcd34d; }
+  .b-SSR     { background:#881337; color:#fda4af; }
+  .b-UR      { background:#4c1d95; color:#e9d5ff; }
+  .b-USR     { background:#831843; color:#ff8fab; }
+  .b-cardone { background:#713f12; color:#fde047; border:1px solid #facc15; }
+
+  @keyframes popFlash { 0% { filter:brightness(1.85); } 100% { filter:brightness(1); } }
+  .slot.r-SR.show, .slot.r-SSR.show, .slot.r-UR.show, .slot.r-USR.show, .slot.r-cardone.show { animation:popFlash .32s ease-out; }
+  .meta { position:relative; z-index:3; font-size:12px; margin-top:6px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .meta-left { display:flex; align-items:center; gap:5px; min-width:0; }
+  .meta span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .box { margin-top:18px; background:rgba(31,20,25,.94); border:1px solid rgba(244,63,94,.18); padding:12px; border-radius:12px; font-size:13px; color:#e5d3da; line-height:1.5; }
+
+  /* Desglose por rareza */
+  .rarity-breakdown {
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  .rb-pill {
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    background:#160d12;
+    border:1px solid #3f222e;
+    border-radius:999px;
+    padding:3px 8px;
+    font-size:10px;
+    font-weight:700;
+    color:#e5d3da;
+  }
+
+  /* Historial rápido */
+  .history-strip {
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding-top:8px;
+    padding-bottom:4px;
+  }
+  .h-pill {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    background:#180f14;
+    border:1px solid #442430;
+    border-radius:999px;
+    padding:4px 9px;
+    font-size:11px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+
+  /* Respaldo JSON */
+  .backup-controls {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  .backup-input {
+    width:100%;
+    box-sizing:border-box;
+    margin-top:8px;
+    background:#140b10;
+    color:#f6f1f3;
+    border:1px solid #4a2432;
+    border-radius:8px;
+    padding:8px;
+    font-size:11px;
+    font-family:monospace;
+    resize:vertical;
+  }
+
+  .album-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; flex-wrap:wrap; }
+  .progress-wrap { width:100%; height:9px; background:#140b10; border-radius:999px; overflow:hidden; margin-top:8px; border:1px solid #4a2432; }
+  .progress-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#be123c,#fb7185,#facc15); transition:width .3s ease; }
+
+  /* Buscador y ordenamiento del álbum */
+  .album-tools {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .album-search, .album-sort {
+    background:#140b10;
+    color:#f6f1f3;
+    border:1px solid #4a2432;
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:12px;
+    font-family:inherit;
+  }
+  .album-search {
+    flex:1 1 160px;
+    min-width:0;
+  }
+  .album-search::placeholder {
+    color:#9c838d;
+  }
+  .album-sort {
+    flex:0 1 auto;
+    cursor:pointer;
+  }
+
+  .filters { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .filter-btn { padding:5px 10px; font-size:11px; border-radius:999px; background:#2b1921; color:#e5d3da; border:1px solid #4d2836; }
+  .filter-btn.active { background:#e11d48; color:#fff; border-color:#fb7185; }
+  .empty-filter { font-size:12px; color:var(--muted); margin-top:10px; }
+
+  .album-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; margin-top:10px; }
+  .a-card { position:relative; background:#180f14; border:1.5px solid #442430; border-radius:10px; padding:5px; text-align:center; cursor:pointer; }
+  .a-card.last-pull {
+    box-shadow:none;
+  }
+
+  .a-card img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:6px; display:block; background:#0b0c10; }
+  .a-card.locked { opacity:.55; cursor:default; }
+  .a-card.locked img { filter:grayscale(1) brightness(.35); }
+  .a-card.img-pending img { opacity:0; }
+  .a-card img.loaded { opacity:1; transition:opacity .2s ease; }
+  .a-top { position:relative; z-index:3; display:flex; align-items:center; justify-content:space-between; gap:4px; margin-top:5px; }
+  .a-name { position:relative; z-index:3; font-size:11px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .a-count { font-size:10px; color:var(--muted); }
+
+  /* Pantalla amplia en PC (6-7 cartas grandes por fila aprovechando el ancho) */
+  @media (min-width: 1024px) {
+    body {
+      max-width:min(95vw, 1560px);
+      padding:24px 32px;
+    }
+    .stage {
+      grid-template-columns:repeat(6, minmax(0, 1fr));
+      gap:16px;
+    }
+    .album-grid {
+      grid-template-columns:repeat(6, minmax(0, 1fr));
+      gap:16px;
+      margin-top:14px;
+    }
+    .a-card {
+      padding:8px;
+      border-radius:12px;
+    }
+    .a-name {
+      font-size:13px;
+    }
+    .a-count {
+      font-size:12px;
+    }
+  }
+  @media (min-width: 1440px) {
+    .stage,
+    .album-grid {
+      grid-template-columns:repeat(7, minmax(0, 1fr));
+      gap:18px;
+    }
+  }
+
+
+
+
+  /* Marco decorativo estilo Cheeks coloreado según la rareza */
+  .card-frame {
+    position:relative;
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .card-frame img {
+    width:100%;
+    aspect-ratio:3/4;
+    object-fit:cover;
+    display:block;
+    background:#0d0e12;
+  }
+  .card-frame::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:8px;
+    pointer-events:none;
+    z-index:2;
+    border:3px solid var(--frame-main, #94a3b8);
+    box-shadow:
+      inset 0 0 0 1.5px var(--frame-inner, rgba(255,255,255,.45)),
+      inset 0 0 14px var(--frame-glow, rgba(148,163,184,.35)),
+      0 0 10px var(--frame-glow, rgba(148,163,184,.28));
+  }
+  .card-frame::after {
+    display:none;
+  }
+  .a-card.locked .card-frame::before,
+  .a-card.locked .card-frame::after {
+    opacity:.22;
+    filter:grayscale(1);
+  }
+  .frame-N {
+    --frame-main:#9ca3af;
+    --frame-inner:rgba(229,231,235,.55);
+    --frame-glow:rgba(156,163,175,.32);
+    --frame-corner:#e5e7eb;
+    --frame-accent:rgba(243,244,246,.5);
+  }
+  .frame-R {
+    --frame-main:#38bdf8;
+    --frame-inner:rgba(186,230,253,.65);
+    --frame-glow:rgba(56,189,248,.42);
+    --frame-corner:#bae6fd;
+    --frame-accent:rgba(125,211,252,.65);
+  }
+  .frame-SR {
+    --frame-main:#f59e0b;
+    --frame-inner:rgba(254,240,138,.65);
+    --frame-glow:rgba(245,158,11,.48);
+    --frame-corner:#fef08a;
+    --frame-accent:rgba(251,191,36,.75);
+  }
+  .frame-SSR {
+    --frame-main:#fb7185;
+    --frame-inner:rgba(255,228,230,.7);
+    --frame-glow:rgba(244,63,94,.52);
+    --frame-corner:#fda4af;
+    --frame-accent:rgba(251,113,133,.78);
+  }
+  .frame-UR {
+    --frame-main:#c084fc;
+    --frame-inner:rgba(243,232,255,.72);
+    --frame-glow:rgba(192,132,252,.56);
+    --frame-corner:#e9d5ff;
+    --frame-accent:rgba(216,180,254,.82);
+  }
+  .frame-USR {
+    --frame-main:#ff2e63;
+    --frame-inner:rgba(255,204,219,.78);
+    --frame-glow:rgba(255,46,99,.64);
+    --frame-corner:#ff8fab;
+    --frame-accent:rgba(255,117,159,.88);
+  }
+  .frame-cardone {
+    --frame-main:#facc15;
+    --frame-inner:rgba(254,249,195,.9);
+    --frame-glow:rgba(250,204,21,.75);
+    --frame-corner:#fef08a;
+    --frame-accent:rgba(253,224,71,.95);
+  }
+
+  /* Apartado dedicado de Favoritas */
+  .fav-strip {
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-top:8px;
+    padding-bottom:4px;
+  }
+  .fav-chip {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:#26121b;
+    border:1.5px solid #f472b6;
+    box-shadow:0 0 10px rgba(244,114,182,.22);
+    border-radius:999px;
+    padding:4px 10px 4px 5px;
+    font-size:11px;
+    font-weight:700;
+    color:#fce7f3;
+    white-space:nowrap;
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .fav-chip img {
+    width:24px;
+    height:32px;
+    object-fit:cover;
+    border-radius:5px;
+    display:block;
+  }
+  .fav-chip-remove {
+    background:rgba(255,255,255,.12);
+    border:0;
+    color:#fda4af;
+    border-radius:999px;
+    padding:1px 5px;
+    font-size:10px;
+    line-height:1.2;
+    cursor:pointer;
+  }
+  .fav-add-row {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:8px;
+    align-items:center;
+  }
+  .fav-select {
+    flex:1 1 200px;
+    min-width:0;
+    background:#140b10;
+    color:#f6f1f3;
+    border:1px solid #4a2432;
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:12px;
+    font-family:inherit;
+  }
+  .limit-select {
+    background:#140b10;
+    color:#f6f1f3;
+    border:1px solid #fb7185;
+    border-radius:999px;
+    padding:2px 8px;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  /* Favorita / destacar carta */
+  .modal-actions {
+    position:relative;
+    z-index:3;
+    display:flex;
+    gap:8px;
+    margin-top:8px;
+  }
+  .modal-actions .fav-btn,
+  .modal-actions .dl-btn {
+    margin-top:0;
+    flex:1 1 0;
+  }
+  .dl-btn {
+    background:#172554;
+    border:1px solid #38bdf8;
+    color:#e0f2fe;
+    border-radius:9px;
+    padding:7px 10px;
+    font-size:12px;
+    font-weight:800;
+  }
+  .fav-btn {
+    position:relative;
+    z-index:3;
+    margin-top:8px;
+    width:100%;
+    padding:7px 10px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:800;
+    background:#2b1921;
+    border:1px solid #f472b6;
+    color:#fce7f3;
+  }
+  .fav-btn.is-fav {
+    background:linear-gradient(135deg,#be123c,#f59e0b);
+    border-color:#fde047;
+    color:#fff;
+  }
+  .a-card.is-fav {
+    box-shadow:0 0 8px rgba(244,114,182,.22);
+  }
+  .fav-star {
+    position:absolute;
+    top:8px;
+    left:8px;
+    z-index:4;
+    font-size:12px;
+    line-height:1;
+    padding:2px 5px;
+    border-radius:999px;
+    background:rgba(18,9,13,.82);
+    border:1px solid #f472b6;
+  }
+  .badge-max {
+    display:inline-block;
+    font-size:9px;
+    font-weight:900;
+    padding:2px 5px;
+    border-radius:999px;
+    background:#facc15;
+    color:#291504;
+    margin-left:4px;
+  }
+  .streak-tag {
+    font-size:11px;
+    font-weight:700;
+    color:#fde68a;
+    background:rgba(245,158,11,.16);
+    border:1px solid rgba(245,158,11,.35);
+    padding:3px 8px;
+    border-radius:999px;
+  }
+  .rarity-jumps {
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+    margin-top:6px;
+  }
+  .jump-btn {
+    padding:4px 8px;
+    font-size:10px;
+    border-radius:8px;
+    background:#1b0f15;
+    color:#e5d3da;
+    border:1px solid #4d2836;
+  }
+  .jump-btn.active {
+    background:#9d174d;
+    border-color:#f472b6;
+    color:#fff;
+  }
+  /* Modo sin nombres: cartas más grandes en el álbum */
+  .album-grid.compact {
+    grid-template-columns:repeat(auto-fill,minmax(138px,1fr));
+    gap:12px;
+  }
+  .album-grid.compact .a-top,
+  .album-grid.compact .a-name {
+    display:none;
+  }
+  .album-grid.compact .a-card {
+    padding:4px;
+    border-radius:12px;
+  }
+
+  /* Modal reactivo a rareza + inclinación 3D + lore */
+  .modal { position:fixed; inset:0; background:rgba(12,5,8,.84); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; perspective:900px; }
+  .modal.open { display:flex; }
+  .modal-box {
+    background:var(--card);
+    border:2px solid #6b3145;
+    border-radius:14px;
+    padding:12px;
+    max-width:340px;
+    width:100%;
+    text-align:center;
+    transform-style:preserve-3d;
+    transform:rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:transform .12s ease-out, box-shadow .25s ease, border-color .25s ease;
+    touch-action:none;
+  }
+  .modal-box.r-UR { box-shadow:0 0 28px rgba(192,132,252,.55); }
+  .modal-box.r-USR { box-shadow:0 0 32px rgba(255,46,99,.68); }
+  .modal-box.r-cardone { box-shadow:0 0 36px rgba(250,204,21,.78); animation:modalGoldPulse 1.8s ease-in-out infinite; }
+  @keyframes modalGoldPulse {
+    0%, 100% { box-shadow:0 0 24px rgba(250,204,21,.55); }
+    50%      { box-shadow:0 0 42px rgba(254,240,138,.9); }
+  }
+  .modal-box img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; display:block; }
+  .modal-title { position:relative; z-index:3; margin-top:10px; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
+  .modal-lore { position:relative; z-index:3; margin-top:6px; font-size:12px; color:#d6bfc8; font-style:italic; line-height:1.35; }
+
+  /* Aviso suave (toast) en pantalla */
+  .toast {
+    position:fixed;
+    left:50%;
+    bottom:22px;
+    transform:translate(-50%, 16px);
+    background:rgba(24,12,18,.96);
+    color:#fef2f2;
+    border:1.5px solid #fb7185;
+    box-shadow:0 8px 24px rgba(0,0,0,.55), 0 0 14px rgba(225,29,72,.35);
+    padding:9px 15px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s ease, transform .22s ease;
+    z-index:80;
+    max-width:90vw;
+    text-align:center;
+  }
+  .toast.show {
+    opacity:1;
+    transform:translate(-50%, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before,
+    .title-wrap::before,
+    h1.galaxy-title,
+    .holo::after,
+    .slot.shaking,
+    .shimmer-soft::after,
+    .r-cardone,
+    .modal-box.r-cardone {
+      animation:none !important;
+    }
+  }
+</style>
+
+<div class="neon-frame" aria-hidden="true"></div>
+
+<div class="title-wrap">
+  <h1 class="galaxy-title">Gachapon de la Galaxia de lighteli</h1>
+  <div class="title-sub">Edición Pro · Álbum Comunitario</div>
+</div>
+
+<div class="note">
+  Juego gratuito por diversión. El apoyo económico es 100% voluntario para el arte/canal; las tiradas no tienen valor monetario ni reembolsos por resultados.
+</div>
+
+<div id="masterBadge" class="master-badge"></div>
+<div id="lastCardBanner" class="last-card-banner"></div>
+
+<div class="bar">
+  <button id="pull1">Tirar x1</button>
+  <button id="pull2" class="sec">Tirar x2</button>
+  <a class="btn tip" href="https://ko-fi.com/lighteli" target="_blank" rel="noopener">Apoyar al arte</a>
+  <button id="toggleFast" class="sec">Rápido: OFF</button>
+  <button id="toggleBg" class="sec">Fondo: ON</button>
+  <button id="toggleSfx" class="sec">SFX: ON</button>
+  <button id="toggleLite" class="sec">Modo iOS: OFF</button>
+  <button id="reset" class="sec">Reiniciar</button>
+</div>
+
+<div class="note stats-row">
+  <span id="limitInfo"></span>
+  <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#fda4af;">
+    Límite:
+    <select id="pullLimitSelect" class="limit-select" aria-label="Límite de tiradas">
+      <option value="20">20 tiradas</option>
+    </select>
+  </label>
+  <span id="dupeStreakInfo" class="streak-tag"></span>
+  <span id="pityInfo" class="pity-tag"></span>
+</div>
+
+<div id="stage" class="stage"></div>
+<div class="box" id="historyBox" style="display:none"></div>
+<div class="box" id="favoritesBox"></div>
+<div class="box" id="album"></div>
+<div class="box" id="rates"></div>
+
+<div class="box" id="backupBox">
+  <strong>Respaldo y comunidad:</strong>
+  <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+    Copia tu resumen para Discord o respalda tu código para no perder tus cartas.
+  </div>
+  <div class="backup-controls">
+    <button type="button" id="btnShareStreak" class="sec sm">Copiar resumen de racha</button>
+    <button type="button" id="btnShareAlbum" class="sec sm">Copiar colección completa</button>
+    <button type="button" id="btnExport" class="sec sm">Copiar código de respaldo</button>
+    <button type="button" id="btnToggleImport" class="sec sm">Restaurar código</button>
+  </div>
+  <div id="importArea" style="display:none;">
+    <textarea id="backupInput" class="backup-input" rows="2" placeholder="Pega aquí tu código de respaldo..."></textarea>
+    <button type="button" id="btnConfirmImport" class="sm" style="margin-top:6px;">Cargar álbum</button>
+  </div>
+</div>
+
+<div id="modal" class="modal" onclick="this.classList.remove('open')">
+  <div id="modalBox" class="modal-box" onclick="event.stopPropagation()">
+    <img id="modalImg" alt="">
+    <div id="modalTitle" class="modal-title"></div>
+    <div id="modalLore" class="modal-lore"></div>
+    <div class="modal-actions">
+      <button type="button" id="modalFavBtn" class="fav-btn">☆ Marcar favorita</button>
+      <button type="button" id="modalDownloadBtn" class="dl-btn">⬇ Guardar foto</button>
+    </div>
+    <button class="sec" style="position:relative;z-index:3;margin-top:8px;width:100%" onclick="document.getElementById('modal').classList.remove('open')">Cerrar</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const RARITY_WEIGHTS = {
+  cardone: 0.1,
+  USR: 1.1,
+  UR: 2.1,
+  SSR: 4.3,
+  SR: 10,
+  R: 24,
+  N: 52
+};
+
+const RARITY_ORDER = ["cardone", "USR", "UR", "SSR", "SR", "R", "N"];
+const RARITY_RANK = {
+  cardone: 7,
+  USR: 6,
+  UR: 5,
+  SSR: 4,
+  SR: 3,
+  R: 2,
+  N: 1
+};
+
+/* Puedes editar el campo "lore" de cada carta cuando quieras darle una frase o descripción en el visor */
+const CARDS = [
+  { id: "c1",    name: "Lighteli",        rarity: "cardone", file: "1.png",    lore: "La reliquia suprema de la galaxia de lighteli." },
+  { id: "c23",   name: "LighteliVT v2",   rarity: "cardone", file: "23.png",   lore: "VT2 de Lighteli." },
+  { id: "c24",   name: "KissRose",        rarity: "cardone", file: "24.png",   lore: "Besos a las rosas." },
+  { id: "c2",    name: "RamEli",          rarity: "N",       file: "2.png",    lore: "Un momento cotidiano lleno de ternura estelar." },
+  { id: "c3",    name: "N",               rarity: "N",       file: "3.png",    lore: "Chispa tranquila antes de la próxima aventura." },
+  { id: "c4",    name: "Cheeks",          rarity: "N",       file: "4.png",    lore: "Pequeño destello en el refugio galáctico." },
+  { id: "c5",    name: "ligh Dream",      rarity: "R",       file: "5.png",    lore: "Entre rosas carmesí y sueños de medianoche." },
+  { id: "c6",    name: "YukEli",          rarity: "R",       file: "6.png",    lore: "Mirada serena bajo la brisa invernal." },
+  { id: "c14",   name: "Light crimson",   rarity: "SR",      file: "14.png",   lore: "Elegancia carmesí lista para brillar en escena." },
+  { id: "c7",    name: "Lightness",       rarity: "SR",      file: "7.png",    lore: "Sonrisa radiante que ilumina toda la constelación." },
+  { id: "c8",    name: "lighcandy",       rarity: "SSR",     file: "8.png",    lore: "Dulzura cósmica imposible de resistir." },
+  { id: "c9",    name: "EliSpoon",        rarity: "UR",      file: "9.png",    lore: "Noche festiva con un toque travieso." },
+  { id: "c10",   name: "CondEli",         rarity: "UR",      file: "10.png",   lore: "Destello estelar reservado para los más suertudos." },
+  { id: "c11",   name: "Christmas Light", rarity: "USR",     file: "11.png",   lore: "Edición especial navideña bañada en magia invernal." },
+  { id: "c12",   name: "RosEli",          rarity: "USR",     file: "12.png",   lore: "Resplandor celestial de los confines del universo." },
+  { id: "c13",   name: "Red LightRuyan",  rarity: "USR",     file: "13.png",   lore: "Energía escarlata desatada en su máxima forma." },
+  { id: "c15",   name: "Elis",            rarity: "N",       file: "15.png",   lore: "Nuevo destello en la carpeta N." },
+  { id: "c29_n", name: "The Dramas",      rarity: "N",       file: "29.png",   lore: "Variante de 29.png en la carpeta N." },
+  { id: "c25",   name: "Snowyday",        rarity: "R",       file: "25.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c26",   name: "ClausEli",        rarity: "R",       file: "26.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c27",   name: "SmilEli",         rarity: "R",       file: "27.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c20",   name: "CryEli",          rarity: "SR",      file: "20.png",   lore: "Nueva carta en la carpeta SR." },
+  { id: "c28",   name: "PhotoLight",      rarity: "SR",      file: "28.png",   lore: "Nueva carta en la carpeta SR." },
+  { id: "c17",   name: "Elibeth",         rarity: "SSR",     file: "17.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c21_1", name: "Happylight",      rarity: "SSR",     file: "21-1.png", lore: "Nueva carta en la carpeta SSR." },
+  { id: "c30",   name: "December meal",   rarity: "SSR",     file: "30.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c16",   name: "Hellblade Eli",   rarity: "UR",      file: "16.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c18",   name: "Lighmei",         rarity: "UR",      file: "18.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c22",   name: "Darklight",       rarity: "UR",      file: "22.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c19",   name: "KitsuEli",        rarity: "USR",     file: "19.png",   lore: "lighteli." },
+  { id: "c29",   name: "Eat Eli",         rarity: "USR",     file: "29.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c31",   name: "cardone #31",     rarity: "cardone", file: "31.png",   lore: "Nueva reliquia en cardone." },
+  { id: "c34",   name: "N #34",           rarity: "N",       file: "34.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c47",   name: "N #47",           rarity: "N",       file: "47.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c48",   name: "N #48",           rarity: "N",       file: "48.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c49",   name: "N #49",           rarity: "N",       file: "49.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c50",   name: "N #50",           rarity: "N",       file: "50.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c38",   name: "R #38",           rarity: "R",       file: "38.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c39",   name: "SR #39",          rarity: "SR",      file: "39.png",   lore: "Nueva carta en la carpeta SR." },
+  { id: "c33",   name: "SSR #33",         rarity: "SSR",     file: "33.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c40",   name: "SSR #40",         rarity: "SSR",     file: "40.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c41",   name: "SSR #41",         rarity: "SSR",     file: "41.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c43",   name: "UR #43",          rarity: "UR",      file: "43.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c44",   name: "UR #44",          rarity: "UR",      file: "44.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c46",   name: "UR #46",          rarity: "UR",      file: "46.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c32",   name: "USR #32",         rarity: "USR",     file: "32.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c36",   name: "USR #36",         rarity: "USR",     file: "36.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c37",   name: "USR #37",         rarity: "USR",     file: "37.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c42",   name: "USR #42",         rarity: "USR",     file: "42.png",   lore: "Nueva carta en la carpeta USR." },
+];
+
+const HOLO_RARITIES = new Set(["UR", "USR", "cardone"]);
+const SOFT_SHIMMER_RARITIES = new Set(["SR", "SSR"]);
+function getRarityEffectClass(rarity, unlocked = true) {
+  if (!unlocked) return "";
+  if (HOLO_RARITIES.has(rarity)) return "holo";
+  if (SOFT_SHIMMER_RARITIES.has(rarity)) return "shimmer-soft";
+  return "";
+}
+const KEY = "gacha_album_v3";
+const META_KEY = "gacha_meta_v1";
+const LITE_KEY = "gacha_ios_lite_v2";
+const FAST_KEY = "gacha_fast_pull_v2";
+const BG_KEY = "gacha_bg_on_v1";
+const SFX_KEY = "gacha_sfx_on_v1";
+
+/* Modo iOS y Rápido inician en OFF por defecto; Fondo y SFX inician en ON por defecto */
+let liteActive = localStorage.getItem(LITE_KEY) === "1";
+let fastPull = localStorage.getItem(FAST_KEY) === "1";
+let bgEnabled = localStorage.getItem(BG_KEY) !== "0";
+let sfxEnabled = localStorage.getItem(SFX_KEY) !== "0";
+
+let album = JSON.parse(localStorage.getItem(KEY) || "{}");
+let meta = JSON.parse(localStorage.getItem(META_KEY) || '{"pity":0,"dupeStreak":0,"favorites":[],"history":[],"lastIds":[]}');
+if (typeof meta.pity !== "number") meta.pity = 0;
+if (typeof meta.dupeStreak !== "number") meta.dupeStreak = 0;
+if (!Array.isArray(meta.favorites)) meta.favorites = [];
+if (!Array.isArray(meta.history)) meta.history = [];
+if (!Array.isArray(meta.lastIds)) meta.lastIds = [];
+
+let albumFilter = "all";
+let albumRarityFilter = "";
+let albumCompact = false;
+let hideDupes = false;
+let albumSort = "default";
+let albumSearch = "";
+let currentModalCard = null;
+const MAX_COPY_THRESHOLD = 5;
+let isDrawing = false;
+let pulseTimer = null;
+let audioCtx = null;
+let toastTimer = null;
+
+/* Control de cola secuencial de carga de imágenes (1 por 1 cuando Modo iOS está ON) */
+let albumRenderSig = "";
+let queueToken = 0;
+const loadedSrcCache = new Set();
+
+const LIMIT_OPT_KEY = "gacha_pull_limit_v1";
+let pullLimit = Number(localStorage.getItem(LIMIT_OPT_KEY)) === 15 ? 15 : 2000;
+function getPullLimit() { return pullLimit; }
+const WINDOW_MS = 15 * 60 * 1000;
+const WINDOW_KEY = "gacha_window_v1";
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 2400);
+}
+
+function applyLiteClass() {
+  document.body.classList.toggle("ios-lite", liteActive);
+  const btn = document.getElementById("toggleLite");
+  if (!btn) return;
+  btn.textContent = liteActive ? "Modo iOS: ON" : "Modo iOS: OFF";
+  btn.classList.toggle("lite-on", liteActive);
+}
+
+function applyFastButton() {
+  const btn = document.getElementById("toggleFast");
+  if (!btn) return;
+  btn.textContent = fastPull ? "Rápido: ON" : "Rápido: OFF";
+  btn.classList.toggle("fast-on", fastPull);
+}
+
+function applyBgState() {
+  document.body.classList.toggle("bg-off", !bgEnabled);
+  if (!bgEnabled) document.body.classList.remove("bg-pulse");
+  const btn = document.getElementById("toggleBg");
+  if (btn) btn.textContent = bgEnabled ? "Fondo: ON" : "Fondo: OFF";
+}
+
+function applySfxState() {
+  const btn = document.getElementById("toggleSfx");
+  if (btn) btn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
+}
+
+/* Web Audio API: estrellitas y campana de rareza extrema */
+function getAudioCtx() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playStarSparkle(pitchBoost = 1) {
+  if (!sfxEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [1318.5, 1760, 2093, 2637];
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq * pitchBoost, now + i * 0.045);
+    gain.gain.setValueAtTime(0.0001, now + i * 0.045);
+    gain.gain.exponentialRampToValueAtTime(0.045, now + i * 0.045 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + i * 0.045);
+    osc.stop(now + i * 0.045 + 0.24);
+  });
+}
+
+function playExtremeBell(rarity) {
+  if (!sfxEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const base = rarity === "cardone" ? 987.77 : rarity === "USR" ? 880 : 783.99;
+  const partials = [1, 2.0, 2.756, 4.08];
+  partials.forEach((mult, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = idx === 0 ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(base * mult, now);
+    const peak = idx === 0 ? 0.11 : 0.05 / (idx + 0.6);
+    const decay = idx === 0 ? 1.35 : 0.75 / idx;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + decay + 0.05);
+  });
+}
+
+function saveMeta() {
+  localStorage.setItem(META_KEY, JSON.stringify(meta));
+}
+
+function triggerBgPulse(rarity) {
+  if (!bgEnabled || liteActive || !HOLO_RARITIES.has(rarity)) return;
+  document.body.classList.add("bg-pulse");
+  clearTimeout(pulseTimer);
+  pulseTimer = setTimeout(() => {
+    document.body.classList.remove("bg-pulse");
+  }, 520);
+}
+
+function getRecentPulls(now = Date.now()) {
+  const saved = JSON.parse(localStorage.getItem(WINDOW_KEY) || "[]");
+  const valid = Array.isArray(saved)
+    ? saved.filter(ts => typeof ts === "number" && now - ts < WINDOW_MS)
+    : [];
+  localStorage.setItem(WINDOW_KEY, JSON.stringify(valid));
+  return valid;
+}
+
+function recordPulls(n, now = Date.now()) {
+  const valid = getRecentPulls(now);
+  for (let i = 0; i < n; i++) valid.push(now);
+  localStorage.setItem(WINDOW_KEY, JSON.stringify(valid));
+}
+
+function formatWait(ms) {
+  const totalSec = Math.max(1, Math.ceil(ms / 1000));
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return min > 0 ? `${min}m ${sec}s` : `${sec}s`;
+}
+
+function getImgPath(card) {
+  return `card/${card.rarity}/${card.file}`;
+}
+
+/* Fallback automático: si un archivo está en .webp y falla, intenta .png (o viceversa) */
+function handleImgFallback(imgEl, card) {
+  const step = Number(imgEl.dataset.fbStep || "0");
+  if (step === 0) {
+    imgEl.dataset.fbStep = "1";
+    const altSrc = imgEl.src.endsWith(".webp")
+      ? imgEl.src.replace(/\.webp$/i, ".png")
+      : imgEl.src.replace(/\.png$/i, ".webp");
+    if (altSrc !== imgEl.src) {
+      imgEl.src = altSrc;
+      return;
+    }
+  }
+  imgEl.onerror = null;
+  imgEl.style.outline = "2px solid #ef4444";
+  imgEl.title = "No cargó: " + card.file;
+}
+
+function getActiveRarities() {
+  return Object.keys(RARITY_WEIGHTS).filter(r => CARDS.some(c => c.rarity === r));
+}
+
+function pickRarity() {
+  const active = getActiveRarities();
+  const total = active.reduce((s, r) => s + RARITY_WEIGHTS[r], 0);
+  let r = Math.random() * total;
+  for (const rarity of active) {
+    r -= RARITY_WEIGHTS[rarity];
+    if (r <= 0) return rarity;
+  }
+  return active[0];
+}
+
+function pickCard() {
+  const rarity = pickRarity();
+  const bucket = CARDS.filter(c => c.rarity === rarity);
+  const pool = bucket.length ? bucket : CARDS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function revealSlot(div, card, count, isNew) {
+  const holoClass = getRarityEffectClass(card.rarity, true);
+  const src = getImgPath(card);
+  div.className = `slot r-${card.rarity} ${holoClass}`;
+  div.innerHTML = `
+    <span class="tag-last">ÚLTIMA</span>
+    ${isNew ? `<span class="tag-new">¡NUEVA!</span>` : ""}
+    <div class="card-frame frame-${card.rarity}"><img src="${src}" alt="${card.name}" loading="eager" decoding="async"></div>
+    <div class="meta">
+      <div class="meta-left">
+        <span class="badge b-${card.rarity}">${card.rarity}</span>
+        <span>${card.name}</span>
+      </div>
+      <strong>x${count}</strong>
+    </div>
+  `;
+  const img = div.querySelector("img");
+  img.onload = () => loadedSrcCache.add(img.currentSrc || src);
+  img.onerror = () => handleImgFallback(img, card);
+  div.style.cursor = "pointer";
+  div.onclick = () => openCardModal(card, count);
+
+  requestAnimationFrame(() => div.classList.add("show"));
+  triggerBgPulse(card.rarity);
+  if (card.rarity === "cardone" || card.rarity === "USR") {
+    triggerStageCelebration(div, card);
+  }
+  if (HOLO_RARITIES.has(card.rarity)) {
+    playExtremeBell(card.rarity);
+  } else {
+    playStarSparkle(card.rarity === "SSR" || card.rarity === "SR" ? 1.12 : 1);
+  }
+}
+
+function triggerStageCelebration(slotEl, card) {
+  const isCardOne = card.rarity === "cardone";
+  slotEl.classList.add("celebrate-hit");
+  showToast(isCardOne
+    ? `👑 ¡JACKPOT! ¡Te salió ${card.name} (cardone)!`
+    : `🎉 ¡INCREÍBLE! ¡Te salió ${card.name} (USR)!`);
+
+  if (liteActive) return;
+  const burst = document.createElement("div");
+  burst.className = "celebrate-burst";
+  const colors = isCardOne
+    ? ["#facc15", "#fef08a", "#fb7185", "#ffffff", "#f59e0b"]
+    : ["#ff2e63", "#facc15", "#e879f9", "#fda4af", "#ffffff"];
+  const pieces = isCardOne ? 22 : 16;
+  for (let i = 0; i < pieces; i++) {
+    const p = document.createElement("span");
+    const angle = (Math.PI * 2 * i) / pieces + (Math.random() * 0.35 - 0.17);
+    const dist = 48 + Math.random() * 58;
+    const tx = Math.round(Math.cos(angle) * dist) + "px";
+    const ty = Math.round(Math.sin(angle) * dist) + "px";
+    const rot = Math.round(Math.random() * 540 - 270) + "deg";
+    p.style.setProperty("--tx", tx);
+    p.style.setProperty("--ty", ty);
+    p.style.setProperty("--rot", rot);
+    p.style.setProperty("--c", colors[i % colors.length]);
+    burst.appendChild(p);
+  }
+  slotEl.appendChild(burst);
+  setTimeout(() => burst.remove(), 1200);
+}
+
+function draw(n) {
+  if (isDrawing) return;
+
+  const now = Date.now();
+  const recent = getRecentPulls(now);
+  const left = Math.max(0, getPullLimit() - recent.length);
+
+  if (left === 0) {
+    const waitMs = WINDOW_MS - (now - recent[0]);
+    showToast(`Límite de ${getPullLimit()} tiradas alcanzado. Vuelve en ${formatWait(waitMs)}.`);
+    updateTimerTexts();
+    return;
+  }
+  if (n > left) {
+    showToast(`Solo te quedan ${left} tirada(s) en esta ventana.`);
+    return;
+  }
+
+  isDrawing = true;
+  if (!fastPull) playStarSparkle(0.92);
+  updateTimerTexts();
+
+  const stage = document.getElementById("stage");
+  stage.innerHTML = "";
+
+  const picks = [];
+  const batchIds = [];
+  for (let i = 0; i < n; i++) {
+    const c = pickCard();
+    const isNew = !album[c.id];
+    album[c.id] = (album[c.id] || 0) + 1;
+    picks.push({ card: c, count: album[c.id], isNew });
+    batchIds.push(c.id);
+
+    const isHigh = HOLO_RARITIES.has(c.rarity);
+    meta.pity = isHigh ? 0 : meta.pity + 1;
+    meta.dupeStreak = isNew ? 0 : meta.dupeStreak + 1;
+    meta.history.unshift({ id: c.id, name: c.name, rarity: c.rarity });
+    if (meta.history.length > 15) meta.history.length = 15;
+
+    const div = document.createElement("div");
+    if (!fastPull) {
+      div.className = `slot shaking ${isHigh ? "high-tier" : ""}`;
+      div.innerHTML = `
+        <div class="capsule">
+          <div class="orb"></div>
+          <span>ABRIENDO...</span>
+        </div>
+      `;
+    } else {
+      div.className = "slot";
+    }
+    stage.appendChild(div);
+  }
+
+  meta.lastIds = batchIds;
+  recordPulls(n, now);
+  localStorage.setItem(KEY, JSON.stringify(album));
+  saveMeta();
+
+  const slots = Array.from(stage.children);
+  if (fastPull) {
+    picks.forEach((item, idx) => {
+      revealSlot(slots[idx], item.card, item.count, item.isNew);
+    });
+    isDrawing = false;
+    const limitSel = document.getElementById("pullLimitSelect");
+  if (limitSel) {
+    limitSel.value = String(pullLimit);
+    limitSel.onchange = () => {
+      pullLimit = Number(limitSel.value) === 15 ? 15 : 20;
+      localStorage.setItem(LIMIT_OPT_KEY, String(pullLimit));
+      updateTimerTexts();
+      showToast(`Límite cambiado a ${pullLimit} tiradas.`);
+    };
+  }
+  renderInfo(true);
+    return;
+  }
+
+  picks.forEach((item, idx) => {
+    const shakeMs = 420 + idx * 160;
+    setTimeout(() => {
+      revealSlot(slots[idx], item.card, item.count, item.isNew);
+      if (idx === picks.length - 1) {
+        isDrawing = false;
+        renderInfo(true);
+      }
+    }, shakeMs);
+  });
+}
+
+/* Inclinación 3D y brillo holográfico en el modal */
+const modalBox = document.getElementById("modalBox");
+function updateModalTilt(clientX, clientY) {
+  if (liteActive) return;
+  const rect = modalBox.getBoundingClientRect();
+  const px = (clientX - rect.left) / rect.width - 0.5;
+  const py = (clientY - rect.top) / rect.height - 0.5;
+  const ry = (px * 22).toFixed(1);
+  const rx = (-py * 22).toFixed(1);
+  const hx = (px * 120).toFixed(0) + "%";
+  const hy = (py * 35).toFixed(0) + "%";
+  modalBox.style.setProperty("--rx", rx + "deg");
+  modalBox.style.setProperty("--ry", ry + "deg");
+  modalBox.style.setProperty("--holo-x", hx);
+  modalBox.style.setProperty("--holo-y", hy);
+}
+function resetModalTilt() {
+  modalBox.style.setProperty("--rx", "0deg");
+  modalBox.style.setProperty("--ry", "0deg");
+  modalBox.style.setProperty("--holo-x", "-75%");
+  modalBox.style.setProperty("--holo-y", "0%");
+}
+modalBox.addEventListener("pointermove", e => updateModalTilt(e.clientX, e.clientY));
+modalBox.addEventListener("pointerleave", resetModalTilt);
+modalBox.addEventListener("pointerup", resetModalTilt);
+
+function syncModalFavBtn() {
+  const btn = document.getElementById("modalFavBtn");
+  if (!btn || !currentModalCard) return;
+  const isFav = meta.favorites.includes(currentModalCard.id);
+  btn.textContent = isFav ? "★ Favorita" : "☆ Marcar favorita";
+  btn.classList.toggle("is-fav", isFav);
+}
+
+function openCardModal(card, count) {
+  currentModalCard = card;
+  const modal = document.getElementById("modal");
+  const holoClass = getRarityEffectClass(card.rarity, true);
+  resetModalTilt();
+  modalBox.className = `modal-box r-${card.rarity} frame-${card.rarity} ${holoClass}`;
+  const modalImg = document.getElementById("modalImg");
+  modalImg.dataset.fbStep = "0";
+  modalImg.onerror = () => handleImgFallback(modalImg, card);
+  modalImg.src = getImgPath(card);
+  const maxBadge = count >= MAX_COPY_THRESHOLD ? `<span class="badge-max">MAX</span>` : "";
+  document.getElementById("modalTitle").innerHTML =
+    `<span class="badge b-${card.rarity}">${card.rarity}</span><span>${card.name} · x${count}</span>${maxBadge}`;
+  document.getElementById("modalLore").textContent = card.lore || "";
+  syncModalFavBtn();
+  modal.classList.add("open");
+}
+
+function matchesFilter(card, count) {
+  if (hideDupes && count > 1) return false;
+  if (albumFilter === "owned" && count <= 0) return false;
+  if (albumFilter === "missing" && count > 0) return false;
+  if (albumFilter === "dupes" && count <= 1) return false;
+  if (albumFilter === "favs" && !meta.favorites.includes(card.id)) return false;
+  if (albumFilter === "high" && card.rarity !== "USR" && card.rarity !== "cardone") return false;
+  if (albumRarityFilter && card.rarity !== albumRarityFilter) return false;
+
+  if (albumSearch.trim()) {
+    const q = albumSearch.trim().toLowerCase();
+    const unlocked = count > 0;
+    const haystack = unlocked
+      ? `${card.name} ${card.rarity} ${card.lore || ""}`.toLowerCase()
+      : `${card.rarity} ???`.toLowerCase();
+    if (!haystack.includes(q)) return false;
+  }
+  return true;
+}
+
+function sortCardsList(list) {
+  const copy = [...list];
+  const lastSet = new Set(meta.lastIds);
+  if (albumSort === "rarity") {
+    copy.sort((a, b) => (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0));
+  } else if (albumSort === "dupes") {
+    copy.sort((a, b) => (album[b.id] || 0) - (album[a.id] || 0) || (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0));
+  } else if (albumSort === "recent") {
+    copy.sort((a, b) => (lastSet.has(b.id) ? 1 : 0) - (lastSet.has(a.id) ? 1 : 0) || (album[b.id] || 0) - (album[a.id] || 0));
+  }
+  return copy;
+}
+
+/* Carga las imágenes del álbum de 1 en 1 cuando Modo iOS está ON */
+function loadImagesSequentially(items, token) {
+  let index = 0;
+  function loadNext() {
+    if (token !== queueToken) return;
+    if (index >= items.length) return;
+    const { img, src, cardEl, card } = items[index++];
+    if (loadedSrcCache.has(src)) {
+      img.src = src;
+      img.classList.add("loaded");
+      cardEl.classList.remove("img-pending");
+      loadNext();
+      return;
+    }
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guardTimer);
+      if (ok) {
+        loadedSrcCache.add(src);
+        img.classList.add("loaded");
+        cardEl.classList.remove("img-pending");
+      } else {
+        handleImgFallback(img, card);
+        img.classList.add("loaded");
+        cardEl.classList.remove("img-pending");
+      }
+      setTimeout(loadNext, 55);
+    };
+    const guardTimer = setTimeout(() => finish(false), 9000);
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = src;
+  }
+  loadNext();
+}
+
+/* Actualiza solo textos de tiempo/botones cada segundo sin reconstruir el DOM ni provocar parpadeos */
+function updateTimerTexts() {
+  const now = Date.now();
+  const lim = getPullLimit();
+  const recent = getRecentPulls(now);
+  const left = Math.max(0, lim - recent.length);
+  const limitEl = document.getElementById("limitInfo");
+
+  if (left > 0) {
+    limitEl.textContent = `Tiradas disponibles (15 min): ${left} / ${lim}`;
+  } else {
+    const waitMs = WINDOW_MS - (now - recent[0]);
+    limitEl.textContent = `Límite alcanzado (${lim}/15 min). Próxima tirada en ${formatWait(waitMs)}.`;
+  }
+
+  document.getElementById("pityInfo").textContent = `Sin UR+: ${meta.pity} tirada(s)`;
+  document.getElementById("dupeStreakInfo").textContent = `Racha rep.: ${meta.dupeStreak}`;
+  document.getElementById("pull1").disabled = isDrawing || left < 1;
+  document.getElementById("pull2").disabled = isDrawing || left < 2;
+}
+
+function renderInfo(forceRebuild = false) {
+  updateTimerTexts();
+
+  const sig = JSON.stringify({
+    album,
+    filter: albumFilter,
+    rarityFilter: albumRarityFilter,
+    compact: albumCompact,
+    hideDupes,
+    favorites: meta.favorites,
+    dupeStreak: meta.dupeStreak,
+    sort: albumSort,
+    search: albumSearch,
+    history: meta.history,
+    lastIds: meta.lastIds,
+    lite: liteActive
+  });
+
+  if (!forceRebuild && sig === albumRenderSig) {
+    return;
+  }
+  albumRenderSig = sig;
+
+  const owned = CARDS.filter(c => album[c.id]).length;
+  const pct = Math.round((owned / CARDS.length) * 100);
+  const totalCopies = CARDS.reduce((sum, c) => sum + (album[c.id] || 0), 0);
+  const totalDupes = Math.max(0, totalCopies - owned);
+
+  const highCards = CARDS.filter(c => c.rarity === "USR" || c.rarity === "cardone");
+  const highOwned = highCards.filter(c => album[c.id]).length;
+  const badgeEl = document.getElementById("masterBadge");
+  const lastBannerEl = document.getElementById("lastCardBanner");
+
+  if (owned === CARDS.length) {
+    badgeEl.textContent = `👑 ¡ÁLBUM COMPLETO (${CARDS.length}/${CARDS.length})! Colección legendaria desbloqueada`;
+    badgeEl.classList.add("show");
+  } else if (highCards.length > 0 && highOwned === highCards.length) {
+    badgeEl.textContent = "✨ ¡Colección USR / Card One completada!";
+    badgeEl.classList.add("show");
+  } else if (pct >= 50) {
+    badgeEl.textContent = `🌟 ¡Hito desbloqueado: ${pct}% del álbum reunido!`;
+    badgeEl.classList.add("show");
+  } else {
+    badgeEl.classList.remove("show");
+  }
+
+  const missingCards = CARDS.filter(c => !album[c.id]);
+  if (missingCards.length === 1) {
+    const only = missingCards[0];
+    lastBannerEl.textContent = `🎯 ¡Última carta! Te falta ${only.rarity} (${only.name}) para el 100%`;
+    lastBannerEl.classList.add("show");
+  } else {
+    lastBannerEl.classList.remove("show");
+  }
+
+  const historyBox = document.getElementById("historyBox");
+  if (meta.history.length > 0) {
+    historyBox.style.display = "block";
+    const pills = meta.history.map(h => {
+      const shortName = h.name.replace(/^(N|R|SR|SSR|UR|USR)\s*#?/i, "").trim() || h.rarity;
+      return `<span class="h-pill"><span class="badge b-${h.rarity}">${h.rarity}</span><span>${shortName}</span></span>`;
+    }).join("");
+    historyBox.innerHTML = `<strong>Últimas tiradas (${meta.history.length}):</strong><div class="history-strip">${pills}</div>`;
+  } else {
+    historyBox.style.display = "none";
+  }
+
+  const favoritesBox = document.getElementById("favoritesBox");
+  const favCards = CARDS.filter(c => meta.favorites.includes(c.id));
+  const unlockedCards = CARDS.filter(c => (album[c.id] || 0) > 0);
+  const favChipsHtml = favCards.length
+    ? favCards.map(c => `<div class="fav-chip" data-fav-open="${c.id}">
+        <img src="${getImgPath(c)}" alt="${c.name}" loading="lazy" decoding="async">
+        <span class="badge b-${c.rarity}">${c.rarity}</span>
+        <span>${c.name}</span>
+        <button type="button" class="fav-chip-remove" data-fav-remove="${c.id}" title="Quitar de favoritas">✕</button>
+      </div>`).join("")
+    : `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Aún no tienes cartas favoritas. Agrégalas aquí o desde el visor.</div>`;
+
+  const favOptionsHtml = unlockedCards.length
+    ? unlockedCards.map(c => {
+        const mark = meta.favorites.includes(c.id) ? "★ " : "";
+        return `<option value="${c.id}">${mark}[${c.rarity}] ${c.name} (x${album[c.id]})</option>`;
+      }).join("")
+    : `<option value="">Desbloquea cartas tirando primero</option>`;
+
+  favoritesBox.innerHTML = `
+    <div class="album-head">
+      <strong>★ Favoritas (${favCards.length})</strong>
+      <button type="button" class="filter-btn ${albumFilter === "favs" ? "active" : ""}" id="jumpFavsFilterBtn">Ver en álbum</button>
+    </div>
+    <div class="fav-strip">${favChipsHtml}</div>
+    <div class="fav-add-row">
+      <select id="favCardSelect" class="fav-select" ${unlockedCards.length ? "" : "disabled"}>${favOptionsHtml}</select>
+      <button type="button" class="sm" id="btnAddFavCard" ${unlockedCards.length ? "" : "disabled"}>+ Agregar / Quitar favorita</button>
+    </div>
+  `;
+
+  favoritesBox.querySelectorAll("[data-fav-open]").forEach(el => {
+    el.onclick = () => {
+      const card = CARDS.find(c => c.id === el.dataset.favOpen);
+      if (card) openCardModal(card, album[card.id] || 1);
+    };
+  });
+  favoritesBox.querySelectorAll("[data-fav-remove]").forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      const id = btn.dataset.favRemove;
+      meta.favorites = meta.favorites.filter(x => x !== id);
+      saveMeta();
+      if (currentModalCard && currentModalCard.id === id) syncModalFavBtn();
+      renderInfo(true);
+      showToast("Quitada de favoritas.");
+    };
+  });
+  const btnAddFav = document.getElementById("btnAddFavCard");
+  if (btnAddFav) {
+    btnAddFav.onclick = () => {
+      const sel = document.getElementById("favCardSelect");
+      const id = sel && sel.value;
+      if (!id) return;
+      const idx = meta.favorites.indexOf(id);
+      if (idx >= 0) {
+        meta.favorites.splice(idx, 1);
+        showToast("Quitada de favoritas.");
+      } else {
+        meta.favorites.push(id);
+        showToast("Agregada a favoritas ★");
+      }
+      saveMeta();
+      if (currentModalCard && currentModalCard.id === id) syncModalFavBtn();
+      renderInfo(true);
+    };
+  }
+  const jumpFavsBtn = document.getElementById("jumpFavsFilterBtn");
+  if (jumpFavsBtn) {
+    jumpFavsBtn.onclick = () => {
+      albumFilter = albumFilter === "favs" ? "all" : "favs";
+      renderInfo(true);
+      document.getElementById("album").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+  }
+
+  const breakdownHtml = RARITY_ORDER.map(r => {
+    const pool = CARDS.filter(c => c.rarity === r);
+    if (!pool.length) return "";
+    const got = pool.filter(c => album[c.id]).length;
+    return `<span class="rb-pill"><span class="badge b-${r}">${r}</span>${got}/${pool.length}</span>`;
+  }).join("");
+
+  const lastSet = new Set(meta.lastIds);
+  const albumEl = document.getElementById("album");
+  const activeElId = document.activeElement && document.activeElement.id;
+  const selStart = activeElId === "albumSearchInput" ? document.activeElement.selectionStart : null;
+
+  albumEl.innerHTML = `
+    <div class="album-head">
+      <strong>Tu álbum (${owned}/${CARDS.length})</strong>
+      <span>${pct}% · ${totalCopies} cartas (${totalDupes} repetidas)</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill" style="width:${pct}%"></div>
+    </div>
+    <div class="rarity-breakdown">${breakdownHtml}</div>
+    <div class="album-tools">
+      <input type="search" id="albumSearchInput" class="album-search" placeholder="Buscar carta o rareza..." value="${albumSearch.replace(/"/g, "&quot;")}">
+      <select id="albumSortSelect" class="album-sort" aria-label="Ordenar álbum">
+        <option value="default" ${albumSort === "default" ? "selected" : ""}>Orden: Defecto</option>
+        <option value="rarity" ${albumSort === "rarity" ? "selected" : ""}>Orden: Rareza alta</option>
+        <option value="dupes" ${albumSort === "dupes" ? "selected" : ""}>Orden: Más repetidas</option>
+        <option value="recent" ${albumSort === "recent" ? "selected" : ""}>Orden: Recientes</option>
+      </select>
+    </div>
+    <div class="filters">
+      <button type="button" class="filter-btn ${albumFilter === "all" ? "active" : ""}" data-filter="all">Todas</button>
+      <button type="button" class="filter-btn ${albumFilter === "owned" ? "active" : ""}" data-filter="owned">Mías</button>
+      <button type="button" class="filter-btn ${albumFilter === "missing" ? "active" : ""}" data-filter="missing">Faltan</button>
+      <button type="button" class="filter-btn ${albumFilter === "dupes" ? "active" : ""}" data-filter="dupes">Repetidas (${totalDupes})</button>
+      <button type="button" class="filter-btn ${albumFilter === "favs" ? "active" : ""}" data-filter="favs">★ Favoritas (${meta.favorites.length})</button>
+      <button type="button" class="filter-btn ${albumFilter === "high" ? "active" : ""}" data-filter="high">USR / cardone</button>
+      <button type="button" class="filter-btn ${hideDupes ? "active" : ""}" id="toggleHideDupesBtn">${hideDupes ? "Repetidas ocultas" : "Ocultar repetidas"}</button>
+      <button type="button" class="filter-btn ${albumCompact ? "active" : ""}" id="toggleCompactBtn">${albumCompact ? "Sin nombres (grandes)" : "Con nombres"}</button>
+    </div>
+    <div class="rarity-jumps">
+      ${RARITY_ORDER.map(r => `<button type="button" class="jump-btn ${albumRarityFilter === r ? "active" : ""}" data-rarity="${r}">${r}</button>`).join("")}
+    </div>
+    <div class="album-grid ${albumCompact ? "compact" : ""}" id="albumGrid"></div>
+  `;
+
+  const searchInput = document.getElementById("albumSearchInput");
+  if (searchInput) {
+    searchInput.oninput = e => {
+      albumSearch = e.target.value;
+      renderInfo(true);
+    };
+    if (activeElId === "albumSearchInput") {
+      searchInput.focus();
+      if (typeof selStart === "number") searchInput.setSelectionRange(selStart, selStart);
+    }
+  }
+
+  const sortSelect = document.getElementById("albumSortSelect");
+  if (sortSelect) {
+    sortSelect.onchange = e => {
+      albumSort = e.target.value;
+      renderInfo(true);
+    };
+  }
+
+  albumEl.querySelectorAll(".filter-btn[data-filter]").forEach(btn => {
+    btn.onclick = () => {
+      albumFilter = btn.dataset.filter;
+      if (albumFilter === "dupes") hideDupes = false;
+      renderInfo(true);
+    };
+  });
+  albumEl.querySelectorAll(".jump-btn").forEach(btn => {
+    btn.onclick = () => {
+      const r = btn.dataset.rarity;
+      albumRarityFilter = albumRarityFilter === r ? "" : r;
+      renderInfo(true);
+    };
+  });
+  const hideDupesBtn = document.getElementById("toggleHideDupesBtn");
+  if (hideDupesBtn) {
+    hideDupesBtn.onclick = () => {
+      hideDupes = !hideDupes;
+      if (hideDupes && albumFilter === "dupes") albumFilter = "all";
+      renderInfo(true);
+    };
+  }
+
+  const compactBtn = document.getElementById("toggleCompactBtn");
+  if (compactBtn) {
+    compactBtn.onclick = () => {
+      albumCompact = !albumCompact;
+      renderInfo(true);
+    };
+  }
+
+  const clearBtn = document.getElementById("clearFiltersBtn");
+  if (clearBtn) {
+    clearBtn.onclick = () => {
+      albumFilter = "all";
+      albumRarityFilter = "";
+      albumSearch = "";
+      hideDupes = false;
+      renderInfo(true);
+    };
+  }
+  const grid = document.getElementById("albumGrid");
+  const filtered = sortCardsList(CARDS.filter(c => matchesFilter(c, album[c.id] || 0)));
+
+  if (!filtered.length) {
+    grid.insertAdjacentHTML("beforebegin", `<div class="empty-filter">No hay cartas con este filtro o búsqueda. <button type="button" class="filter-btn" id="clearFiltersBtn">Limpiar filtros</button></div>`);
+  }
+
+  const sequentialMode = liteActive;
+  const queueItems = [];
+  queueToken++;
+
+  /* Primero encolar las desbloqueadas y luego las bloqueadas para priorizar las cartas visibles */
+  const orderedForLoad = [
+    ...filtered.filter(c => (album[c.id] || 0) > 0),
+    ...filtered.filter(c => !(album[c.id] || 0))
+  ];
+  const nodeByCardId = new Map();
+
+  for (const c of filtered) {
+    const count = album[c.id] || 0;
+    const unlocked = count > 0;
+    const holoClass = getRarityEffectClass(c.rarity, unlocked);
+    const isLast = unlocked && lastSet.has(c.id);
+    const isFav = meta.favorites.includes(c.id);
+    const isMax = count >= MAX_COPY_THRESHOLD;
+    const src = getImgPath(c);
+
+    const item = document.createElement("div");
+    item.className = "a-card "
+      + (unlocked ? "r-" + c.rarity + (holoClass ? " " + holoClass : "") + (isLast ? " last-pull" : "") + (isFav ? " is-fav" : "") : "locked");
+
+    const img = document.createElement("img");
+    img.alt = unlocked ? c.name : "Bloqueada";
+    img.decoding = "async";
+
+    if (sequentialMode && !loadedSrcCache.has(src)) {
+      item.classList.add("img-pending");
+      nodeByCardId.set(c.id, { img, src, cardEl: item, card: c });
+    } else {
+      img.loading = "lazy";
+      img.src = src;
+      img.classList.add("loaded");
+      img.onload = () => loadedSrcCache.add(src);
+      img.onerror = () => handleImgFallback(img, c);
+    }
+
+    const frame = document.createElement("div");
+    frame.className = `card-frame frame-${c.rarity}`;
+    frame.appendChild(img);
+    item.appendChild(frame);
+    if (isFav) {
+      item.insertAdjacentHTML("beforeend", `<span class="fav-star" title="Favorita">★</span>`);
+    }
+    item.insertAdjacentHTML("beforeend", `
+      <div class="a-top">
+        <span class="badge b-${c.rarity}">${c.rarity}</span>
+        <span class="a-count">${unlocked ? `x${count}${isMax ? " MAX" : ""}` : "🔒"}</span>
+      </div>
+      <div class="a-name">${unlocked ? c.name : "???"}</div>
+    `);
+
+    if (unlocked) {
+      item.onclick = () => openCardModal(c, count);
+    }
+    grid.appendChild(item);
+  }
+
+  if (sequentialMode) {
+    for (const c of orderedForLoad) {
+      const entry = nodeByCardId.get(c.id);
+      if (entry) queueItems.push(entry);
+    }
+    if (queueItems.length > 0) {
+      loadImagesSequentially(queueItems, queueToken);
+    }
+  }
+
+  const active = getActiveRarities();
+  const total = active.reduce((s, r) => s + RARITY_WEIGHTS[r], 0);
+  const ratesTxt = active
+    .map(r => `${r}: ${((RARITY_WEIGHTS[r] / total) * 100).toFixed(1)}%`)
+    .join(" · ");
+  document.getElementById("rates").innerHTML = `<strong>Probabilidades por carpeta:</strong> ${ratesTxt}`;
+}
+
+function copyTextHelper(text, okMsg, fallbackLabel) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(okMsg);
+    }).catch(() => prompt(fallbackLabel, text));
+  } else {
+    prompt(fallbackLabel, text);
+  }
+}
+
+document.getElementById("btnShareStreak").onclick = () => {
+  const owned = CARDS.filter(c => album[c.id]).length;
+  const last = meta.history[0];
+  const lastTxt = last ? `${last.rarity} ${last.name}` : "Ninguna";
+  const summary = `✨ Gachapon de la Galaxia de lighteli · Álbum: ${owned}/${CARDS.length} · Última: ${lastTxt} · Sin UR+: ${meta.pity}`;
+  copyTextHelper(summary, "¡Resumen copiado para Discord!", "Copia tu resumen:");
+};
+
+document.getElementById("btnShareAlbum").onclick = () => {
+  const owned = CARDS.filter(c => album[c.id]).length;
+  const pct = Math.round((owned / CARDS.length) * 100);
+  const totalCopies = CARDS.reduce((sum, c) => sum + (album[c.id] || 0), 0);
+  const totalDupes = Math.max(0, totalCopies - owned);
+  const lines = RARITY_ORDER.map(r => {
+    const pool = CARDS.filter(c => c.rarity === r);
+    if (!pool.length) return null;
+    const got = pool.filter(c => album[c.id]).length;
+    return `• ${r}: ${got}/${pool.length}`;
+  }).filter(Boolean).join("\\n");
+  const fullSummary = `🌌 Colección en Gachapon de la Galaxia de lighteli
+Progreso: ${owned}/${CARDS.length} (${pct}%) · Repetidas: ${totalDupes}
+${lines}`;
+  copyTextHelper(fullSummary, "¡Colección copiada para Discord!", "Copia tu colección:");
+};
+
+document.getElementById("btnExport").onclick = () => {
+  const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ album, meta }))));
+  copyTextHelper(payload, "¡Código de respaldo copiado!", "Copia este código de respaldo:");
+};
+
+document.getElementById("modalFavBtn").onclick = () => {
+  if (!currentModalCard) return;
+  const id = currentModalCard.id;
+  const idx = meta.favorites.indexOf(id);
+  if (idx >= 0) {
+    meta.favorites.splice(idx, 1);
+    showToast("Quitada de favoritas.");
+  } else {
+    meta.favorites.push(id);
+    showToast("Marcada como favorita ★");
+  }
+  saveMeta();
+  syncModalFavBtn();
+  renderInfo(true);
+};
+
+async function downloadCardImage(card) {
+  const modalImg = document.getElementById("modalImg");
+  const src = (modalImg && modalImg.currentSrc) || getImgPath(card);
+  const extMatch = src.match(/\.(png|webp|jpe?g)(?:\?.*)?$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase() : "png";
+  const safeName = `${card.rarity}_${card.name}`.replace(/[^a-zA-Z0-9_-]+/g, "_") + "." + ext;
+
+  const triggerLink = (href) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = safeName;
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  if (location.protocol === "file:") {
+    triggerLink(src);
+    showToast("Abriendo imagen para guardar (mantén pulsado si no descarga).");
+    return;
+  }
+
+  try {
+    const res = await fetch(src);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    triggerLink(url);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast("Descargando " + safeName);
+  } catch (_) {
+    triggerLink(src);
+    showToast("Abriendo imagen para guardar.");
+  }
+}
+
+document.getElementById("modalDownloadBtn").onclick = () => {
+  if (!currentModalCard) return;
+  downloadCardImage(currentModalCard);
+};
+
+document.getElementById("btnToggleImport").onclick = () => {
+  const area = document.getElementById("importArea");
+  area.style.display = area.style.display === "none" ? "block" : "none";
+};
+
+document.getElementById("btnConfirmImport").onclick = () => {
+  const raw = document.getElementById("backupInput").value.trim();
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (!parsed || typeof parsed.album !== "object") throw new Error("Formato inválido");
+    const validIds = new Set(CARDS.map(c => c.id));
+    const cleanAlbum = {};
+    for (const [id, cnt] of Object.entries(parsed.album)) {
+      if (validIds.has(id) && typeof cnt === "number" && cnt > 0) {
+        cleanAlbum[id] = Math.floor(cnt);
+      }
+    }
+    album = cleanAlbum;
+    if (parsed.meta && typeof parsed.meta.pity === "number") meta.pity = Math.max(0, Math.floor(parsed.meta.pity));
+    if (parsed.meta && Array.isArray(parsed.meta.history)) meta.history = parsed.meta.history.slice(0, 15);
+    if (parsed.meta && typeof parsed.meta.dupeStreak === "number") meta.dupeStreak = Math.max(0, Math.floor(parsed.meta.dupeStreak));
+    if (parsed.meta && Array.isArray(parsed.meta.favorites)) meta.favorites = parsed.meta.favorites.filter(id => validIds.has(id));
+    meta.lastIds = [];
+    localStorage.setItem(KEY, JSON.stringify(album));
+    saveMeta();
+    document.getElementById("backupInput").value = "";
+    document.getElementById("importArea").style.display = "none";
+    renderInfo(true);
+    showToast("¡Álbum restaurado con éxito!");
+  } catch (e) {
+    showToast("El código de respaldo no es válido o está incompleto.");
+  }
+};
+
+const toggleFastBtn = document.getElementById("toggleFast");
+toggleFastBtn.onclick = () => {
+  fastPull = !fastPull;
+  localStorage.setItem(FAST_KEY, fastPull ? "1" : "0");
+  applyFastButton();
+};
+
+const toggleBgBtn = document.getElementById("toggleBg");
+toggleBgBtn.onclick = () => {
+  bgEnabled = !bgEnabled;
+  localStorage.setItem(BG_KEY, bgEnabled ? "1" : "0");
+  applyBgState();
+};
+
+const toggleSfxBtn = document.getElementById("toggleSfx");
+toggleSfxBtn.onclick = () => {
+  sfxEnabled = !sfxEnabled;
+  localStorage.setItem(SFX_KEY, sfxEnabled ? "1" : "0");
+  applySfxState();
+  if (sfxEnabled) playStarSparkle(1.18);
+};
+
+const toggleLiteBtn = document.getElementById("toggleLite");
+toggleLiteBtn.onclick = () => {
+  liteActive = !liteActive;
+  localStorage.setItem(LITE_KEY, liteActive ? "1" : "0");
+  applyLiteClass();
+  renderInfo(true);
+};
+
+document.getElementById("pull1").onclick = () => draw(1);
+document.getElementById("pull2").onclick = () => draw(2);
+document.getElementById("reset").onclick = () => {
+  if (isDrawing) return;
+  if (confirm("¿Borrar tu álbum guardado y tu historial?")) {
+    album = {};
+    meta = { pity: 0, dupeStreak: 0, favorites: [], history: [], lastIds: [] };
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(META_KEY);
+    document.getElementById("stage").innerHTML = "";
+    renderInfo(true);
+    showToast("Álbum e historial reiniciados.");
+  }
+};
+
+window.addEventListener("error", (ev) => {
+  showToast("Aviso de script: " + (ev.message || "error"));
+});
+try {
+  applyLiteClass();
+  applyFastButton();
+  applyBgState();
+  applySfxState();
+  renderInfo(true);
+} catch (err) {
+  showToast("Error al iniciar el álbum: " + err.message);
+}
+setInterval(updateTimerTexts, 1000);
+</script>
+</html>
