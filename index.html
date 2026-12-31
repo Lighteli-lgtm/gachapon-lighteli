@@ -72,12 +72,10 @@
     z-index:40;
     transition:opacity .25s ease;
   }
-  body.bg-off .neon-frame {
-    opacity:.25;
-  }
+  body.bg-off .neon-frame { opacity:.25; }
 
   /* Contenido principal siempre por encima del fondo */
-  body > :not(.modal):not(.neon-frame):not(.toast) {
+  body > :not(.modal):not(.neon-frame):not(.toast):not(.screen-flash):not(.gallery-exit-hint) {
     position:relative;
     z-index:1;
   }
@@ -130,6 +128,11 @@
     color:#fda4af;
     opacity:.9;
     font-weight:700;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:6px;
   }
   @keyframes galaxyFlow {
     0%   { background-position:0% 50%; }
@@ -142,11 +145,11 @@
   button:disabled { opacity:.45; cursor:not-allowed; }
   button.sec { background:#2a1921; border:1px solid rgba(251,113,133,.22); }
   button.sm { padding:7px 11px; font-size:12px; border-radius:8px; }
+  button.gold { background:linear-gradient(135deg,#b45309,#d97706); color:#fffbeb; border:1px solid #fde047; }
   button.lite-on { background:#065f46; border-color:#34d399; color:#ecfdf5; }
   button.fast-on { background:#7c2d12; border-color:#fb923c; color:#ffedd5; }
   a.tip { background:#10b981; color:#06281e; }
 
-  /* Sello de Álbum Completado / Hito / Última carta */
   .master-badge {
     display:none;
     background:linear-gradient(135deg, rgba(113,63,18,.92), rgba(136,19,55,.92));
@@ -175,54 +178,75 @@
   }
   .last-card-banner.show { display:block; }
 
-  /* Barra de estado: tiradas + mala racha */
-  .stats-row {
-    display:flex;
-    justify-content:space-between;
+  .stats-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+  .pity-tag { font-size:11px; font-weight:700; color:#fda4af; background:rgba(244,63,94,.14); border:1px solid rgba(244,63,94,.28); padding:3px 8px; border-radius:999px; }
+  .pity-tag.ready { background:linear-gradient(135deg,#713f12,#be123c); border-color:#fde047; color:#fef08a; box-shadow:0 0 12px rgba(250,204,21,.35); }
+  .dust-tag { font-size:11px; font-weight:800; color:#fef08a; background:rgba(234,179,8,.16); border:1px solid rgba(250,204,21,.45); padding:3px 9px; border-radius:999px; }
+  .login-tag { font-size:11px; font-weight:700; color:#a7f3d0; background:rgba(16,185,129,.15); border:1px solid rgba(52,211,153,.35); padding:3px 8px; border-radius:999px; }
+
+  /* 1. Multi-tirada, flash por rareza, shake y parallax */
+  .multi-toolbar {
+    display:none;
     align-items:center;
+    justify-content:space-between;
+    gap:8px;
     flex-wrap:wrap;
-    gap:6px;
+    margin-bottom:10px;
+    padding:8px 12px;
+    border-radius:10px;
+    background:rgba(48,14,29,.88);
+    border:1px solid rgba(251,113,133,.38);
+    font-size:12px;
   }
-  .pity-tag {
-    font-size:11px;
-    font-weight:700;
-    color:#fda4af;
-    background:rgba(244,63,94,.14);
-    border:1px solid rgba(244,63,94,.28);
-    padding:3px 8px;
-    border-radius:999px;
+  .multi-toolbar.show { display:flex; }
+  .multi-summary {
+    display:none;
+    margin-top:10px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:linear-gradient(135deg, rgba(59,7,100,.72), rgba(136,19,55,.72));
+    border:1px solid rgba(250,204,21,.48);
+    font-size:12px;
   }
+  .multi-summary.show { display:block; }
+  .screen-flash {
+    position:fixed;
+    inset:0;
+    z-index:75;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .28s ease-out;
+  }
+  .screen-flash.active { opacity:1; }
+  body.screen-shake { animation:screenShake .32s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes screenShake {
+    0%,100% { transform:translate3d(0,0,0); }
+    20%     { transform:translate3d(-6px,3px,0); }
+    40%     { transform:translate3d(6px,-3px,0); }
+    60%     { transform:translate3d(-4px,-2px,0); }
+    80%     { transform:translate3d(4px,2px,0); }
+  }
+  body.ios-lite .screen-flash,
+  body.ios-lite.screen-shake { animation:none !important; display:none !important; }
 
   .stage { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; min-height:40px; }
   .slot { position:relative; overflow:hidden; background:rgba(31,20,25,.94); border-radius:12px; padding:7px; border:2px solid #472a35; opacity:0; transform:translateY(6px); transition:opacity .18s,transform .18s; }
   .slot.show { opacity:1; transform:none; }
+  .slot.parallax-slot { transform-style:preserve-3d; transform:perspective(700px) rotateX(var(--prx, 0deg)) rotateY(var(--pry, 0deg)); transition:transform .14s ease-out, opacity .18s; }
+  .slot.parallax-slot.show { transform:perspective(700px) rotateX(var(--prx, 0deg)) rotateY(var(--pry, 0deg)); }
   .slot img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:8px; display:block; background:#0d0e12; }
   .tag-new { position:absolute; top:13px; right:13px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; background:#22c55e; color:#052e16; z-index:3; }
+  .tag-dust { position:absolute; top:13px; right:13px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; background:#facc15; color:#291504; z-index:3; }
   .tag-last { position:absolute; top:13px; left:13px; padding:2px 7px; border-radius:999px; font-size:9px; font-weight:800; background:rgba(250,204,21,.92); color:#291504; z-index:3; }
 
-  /* Cápsula previa y sacudida */
   .capsule {
-    aspect-ratio:3/4;
-    border-radius:8px;
+    aspect-ratio:3/4; border-radius:8px;
     background:radial-gradient(circle at 30% 25%, #6b1d34, #1b0d14 74%);
     border:1px dashed rgba(253,164,175,.32);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:6px;
-    color:#ffe4e9;
-    font-weight:800;
-    font-size:12px;
-    letter-spacing:.4px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    color:#ffe4e9; font-weight:800; font-size:12px; letter-spacing:.4px;
   }
-  .capsule .orb {
-    width:42px;
-    height:42px;
-    border-radius:999px;
-    background:linear-gradient(135deg,#fb7185,#e11d48,#facc15);
-    box-shadow:0 0 18px rgba(244,63,94,.6);
-  }
+  .capsule .orb { width:42px; height:42px; border-radius:999px; background:linear-gradient(135deg,#fb7185,#e11d48,#facc15); box-shadow:0 0 18px rgba(244,63,94,.6); }
   .slot.shaking { opacity:1; transform:none; animation:capsuleShake .14s ease-in-out infinite; }
   .slot.shaking.high-tier { animation:capsuleShakeHigh .11s ease-in-out infinite; border-color:#facc15; box-shadow:0 0 18px rgba(250,204,21,.45); }
   @keyframes capsuleShake {
@@ -246,173 +270,69 @@
   .r-USR      { border-color:#ff2e63; box-shadow:0 0 16px rgba(255,46,99,.42); }
   .r-cardone  { border-color:#facc15; box-shadow:0 0 18px rgba(250,204,21,.52); }
 
-  /* Festejo al sacar cardone / USR (solo en el escenario) */
-  .celebrate-burst {
-    position:absolute;
-    inset:0;
-    pointer-events:none;
-    overflow:hidden;
-    z-index:5;
-  }
-  .celebrate-burst span {
-    position:absolute;
-    left:50%;
-    top:42%;
-    width:7px;
-    height:7px;
-    border-radius:2px;
-    background:var(--c, #facc15);
-    box-shadow:0 0 6px var(--c, #facc15);
-    animation:confettiPop 1.05s cubic-bezier(.16,.84,.36,1) forwards;
-  }
+  .celebrate-burst { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:5; }
+  .celebrate-burst span { position:absolute; left:50%; top:42%; width:7px; height:7px; border-radius:2px; background:var(--c, #facc15); box-shadow:0 0 6px var(--c, #facc15); animation:confettiPop 1.05s cubic-bezier(.16,.84,.36,1) forwards; }
   @keyframes confettiPop {
-    0% {
-      opacity:1;
-      transform:translate(-50%, -50%) scale(.5) rotate(0deg);
-    }
-    75% {
-      opacity:1;
-    }
-    100% {
-      opacity:0;
-      transform:translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(1.1) rotate(var(--rot, 240deg));
-    }
+    0% { opacity:1; transform:translate(-50%, -50%) scale(.5) rotate(0deg); }
+    75% { opacity:1; }
+    100% { opacity:0; transform:translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(1.1) rotate(var(--rot, 240deg)); }
   }
-  .slot.celebrate-hit {
-    animation:celebrateGlow 1.15s ease-out;
-  }
+  .slot.celebrate-hit { animation:celebrateGlow 1.15s ease-out; }
   @keyframes celebrateGlow {
     0%   { transform:scale(1.06); filter:brightness(1.65); }
     45%  { transform:scale(1.02); filter:brightness(1.2); }
     100% { transform:scale(1); filter:brightness(1); }
   }
-  body.ios-lite .celebrate-burst {
-    display:none !important;
-  }
+  body.ios-lite .celebrate-burst { display:none !important; }
 
-  /* Brillo holográfico / shimmer solo en rarezas altas */
   .holo { position:relative; overflow:hidden; }
   .holo::after {
-    content:"";
-    position:absolute;
-    inset:-40% -60%;
-    background:linear-gradient(
-      115deg,
-      transparent 35%,
-      rgba(255,255,255,.14) 44%,
-      rgba(251,113,133,.32) 50%,
-      rgba(250,204,21,.26) 56%,
-      transparent 65%
-    );
+    content:""; position:absolute; inset:-40% -60%;
+    background:linear-gradient(115deg, transparent 35%, rgba(255,255,255,.14) 44%, rgba(251,113,133,.32) 50%, rgba(250,204,21,.26) 56%, transparent 65%);
     transform:translate(var(--holo-x, -75%), var(--holo-y, 0%)) rotate(8deg);
     animation:holoSweep 3.4s ease-in-out infinite;
-    pointer-events:none;
-    z-index:2;
+    pointer-events:none; z-index:2;
   }
-  .modal-box.holo::after {
-    animation:none;
-    opacity:.75;
-  }
+  .modal-box.holo::after { animation:none; opacity:.75; }
   .r-cardone.holo::after {
-    background:linear-gradient(
-      115deg,
-      transparent 33%,
-      rgba(254,240,138,.25) 45%,
-      rgba(255,255,255,.45) 50%,
-      rgba(250,204,21,.32) 55%,
-      transparent 67%
-    );
+    background:linear-gradient(115deg, transparent 33%, rgba(254,240,138,.25) 45%, rgba(255,255,255,.45) 50%, rgba(250,204,21,.32) 55%, transparent 67%);
     animation-duration:2.5s;
   }
 
-  /* Brillo suave para SR y SSR (un nivel por debajo de UR/USR) */
   .shimmer-soft { position:relative; overflow:hidden; }
   .shimmer-soft::after {
-    content:"";
-    position:absolute;
-    inset:-35% -55%;
-    background:linear-gradient(
-      115deg,
-      transparent 38%,
-      rgba(255,255,255,.08) 47%,
-      rgba(253,224,71,.16) 50%,
-      rgba(251,113,133,.12) 53%,
-      transparent 62%
-    );
+    content:""; position:absolute; inset:-35% -55%;
+    background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.08) 47%, rgba(253,224,71,.16) 50%, rgba(251,113,133,.12) 53%, transparent 62%);
     transform:translateX(-70%) rotate(8deg);
     animation:softSweep 4.6s ease-in-out infinite;
-    pointer-events:none;
-    z-index:2;
+    pointer-events:none; z-index:2;
   }
   @keyframes softSweep {
     0%, 62% { transform:translateX(-70%) rotate(8deg); }
     100%    { transform:translateX(70%) rotate(8deg); }
   }
-  body.ios-lite .shimmer-soft::after {
-    animation:none !important;
-    display:none !important;
-  }
+  body.ios-lite .shimmer-soft::after { animation:none !important; display:none !important; }
 
-  /* Resplandor y brillo animado en el contorno de cardone */
-  .r-cardone {
-    animation:cardoneAura 2.4s ease-in-out infinite;
-  }
-  .modal-box.r-cardone {
-    border-color:#fde047;
-    animation:cardoneAura 2.4s ease-in-out infinite, modalGoldPulse 1.8s ease-in-out infinite;
-  }
+  .r-cardone { animation:cardoneAura 2.4s ease-in-out infinite; }
+  .modal-box.r-cardone { border-color:#fde047; animation:cardoneAura 2.4s ease-in-out infinite, modalGoldPulse 1.8s ease-in-out infinite; }
   @keyframes cardoneAura {
-    0%, 100% {
-      border-color:#facc15;
-      box-shadow:0 0 14px rgba(250,204,21,.48), 0 0 26px rgba(251,113,133,.22);
-    }
-    50% {
-      border-color:#fef9c3;
-      box-shadow:0 0 22px rgba(254,240,138,.92), 0 0 38px rgba(245,158,11,.45);
-    }
+    0%, 100% { border-color:#facc15; box-shadow:0 0 14px rgba(250,204,21,.48), 0 0 26px rgba(251,113,133,.22); }
+    50%      { border-color:#fef9c3; box-shadow:0 0 22px rgba(254,240,138,.92), 0 0 38px rgba(245,158,11,.45); }
   }
-  body.ios-lite .r-cardone {
-    animation:none !important;
-  }
+  body.ios-lite .r-cardone { animation:none !important; }
   @keyframes holoSweep {
     0%   { transform:translateX(-75%) rotate(8deg); }
     60%  { transform:translateX(75%) rotate(8deg); }
     100% { transform:translateX(75%) rotate(8deg); }
   }
 
-  /* Modo Ligero iOS/Safari: evita parpadeos de composición GPU en WebKit */
-  body.ios-lite::before {
-    animation:none !important;
-    transform:none !important;
-    will-change:auto !important;
-  }
-  body.ios-lite .title-wrap::before,
-  body.ios-lite h1.galaxy-title,
-  body.ios-lite .holo::after {
-    animation:none !important;
-  }
-  body.ios-lite .holo::after {
-    display:none !important;
-  }
+  body.ios-lite::before { animation:none !important; transform:none !important; will-change:auto !important; }
+  body.ios-lite .title-wrap::before, body.ios-lite h1.galaxy-title, body.ios-lite .holo::after { animation:none !important; }
+  body.ios-lite .holo::after { display:none !important; }
 
-  .badge {
-    display:inline-block;
-    font-size:10px;
-    font-weight:800;
-    padding:2px 6px;
-    border-radius:999px;
-    line-height:1;
-    letter-spacing:.3px;
-    flex-shrink:0;
-    background:#36202b;
-    color:#f6e7ec;
-  }
-  .b-N       { background:#333949; color:#d2d8e8; }
-  .b-R       { background:#0c4a6e; color:#7dd3fc; }
-  .b-SR      { background:#78350f; color:#fcd34d; }
-  .b-SSR     { background:#881337; color:#fda4af; }
-  .b-UR      { background:#4c1d95; color:#e9d5ff; }
-  .b-USR     { background:#831843; color:#ff8fab; }
+  .badge { display:inline-block; font-size:10px; font-weight:800; padding:2px 6px; border-radius:999px; line-height:1; letter-spacing:.3px; flex-shrink:0; background:#36202b; color:#f6e7ec; }
+  .b-N { background:#333949; color:#d2d8e8; } .b-R { background:#0c4a6e; color:#7dd3fc; } .b-SR { background:#78350f; color:#fcd34d; }
+  .b-SSR { background:#881337; color:#fda4af; } .b-UR { background:#4c1d95; color:#e9d5ff; } .b-USR { background:#831843; color:#ff8fab; }
   .b-cardone { background:#713f12; color:#fde047; border:1px solid #facc15; }
 
   @keyframes popFlash { 0% { filter:brightness(1.85); } 100% { filter:brightness(1); } }
@@ -420,101 +340,70 @@
   .meta { position:relative; z-index:3; font-size:12px; margin-top:6px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
   .meta-left { display:flex; align-items:center; gap:5px; min-width:0; }
   .meta span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .box { margin-top:18px; background:rgba(31,20,25,.94); border:1px solid rgba(244,63,94,.18); padding:12px; border-radius:12px; font-size:13px; color:#e5d3da; line-height:1.5; }
+  .box { margin-top:16px; background:rgba(31,20,25,.94); border:1px solid rgba(244,63,94,.18); padding:12px; border-radius:12px; font-size:13px; color:#e5d3da; line-height:1.5; }
 
-  /* Desglose por rareza */
-  .rarity-breakdown {
-    display:flex;
-    gap:6px;
-    flex-wrap:wrap;
-    margin-top:8px;
-  }
-  .rb-pill {
-    display:inline-flex;
-    align-items:center;
-    gap:4px;
-    background:#160d12;
-    border:1px solid #3f222e;
-    border-radius:999px;
-    padding:3px 8px;
-    font-size:10px;
-    font-weight:700;
-    color:#e5d3da;
-  }
+  .hub-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .hub-tab { padding:6px 11px; font-size:12px; border-radius:999px; background:#170d12; color:#e5d3da; border:1px solid #4d2836; }
+  .hub-tab.active { background:linear-gradient(135deg,#e11d48,#9d174d); color:#fff; border-color:#fda4af; }
+  .forge-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:8px; margin-top:8px; }
+  .forge-card { background:#160c11; border:1px solid #472533; border-radius:10px; padding:9px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; }
+  .forge-card strong { font-size:12px; color:#fff; }
+  .forge-card small { font-size:11px; color:var(--muted); line-height:1.3; }
 
-  /* Historial rápido */
-  .history-strip {
-    display:flex;
-    gap:6px;
-    overflow-x:auto;
-    padding-top:8px;
-    padding-bottom:4px;
-  }
-  .h-pill {
-    display:inline-flex;
-    align-items:center;
-    gap:5px;
-    background:#180f14;
-    border:1px solid #442430;
-    border-radius:999px;
-    padding:4px 9px;
-    font-size:11px;
-    white-space:nowrap;
-    flex-shrink:0;
-  }
+  .quest-list { display:flex; flex-direction:column; gap:7px; margin-top:8px; }
+  .quest-item { background:#160c11; border:1px solid #452431; border-radius:10px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .quest-item.done { border-color:#34d399; }
+  .quest-info { flex:1 1 auto; min-width:0; }
+  .quest-title { font-size:12px; font-weight:700; color:#f6f1f3; }
+  .quest-bar { height:5px; background:#26131c; border-radius:999px; overflow:hidden; margin-top:5px; }
+  .quest-bar > div { height:100%; background:linear-gradient(90deg,#fb7185,#facc15); border-radius:999px; }
 
-  /* Respaldo JSON */
-  .backup-controls {
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    margin-top:8px;
+  .sets-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; margin-top:8px; }
+  .set-card { background:#160c11; border:1px solid #452431; border-radius:10px; padding:9px; }
+  .set-card.complete { border-color:#facc15; box-shadow:0 0 12px rgba(250,204,21,.22); }
+  .set-mini-row { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+  .set-mini { width:28px; height:37px; border-radius:4px; object-fit:cover; border:1px solid #592d3e; }
+  .set-mini.locked { filter:grayscale(1) brightness(.32); }
+
+  /* 2. Silueta progresiva */
+  .trivia-wrap { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .trivia-sil {
+    width:86px; height:114px; border-radius:8px; object-fit:cover; border:2px solid #f472b6;
+    background:#0d090b; filter:brightness(0) contrast(200%) drop-shadow(0 0 8px rgba(244,114,182,.75));
+    transition:filter .35s ease, transform .25s ease; flex-shrink:0; user-select:none; -webkit-user-drag:none;
   }
-  .backup-input {
-    width:100%;
-    box-sizing:border-box;
-    margin-top:8px;
-    background:#140b10;
-    color:#f6f1f3;
-    border:1px solid #4a2432;
-    border-radius:8px;
-    padding:8px;
-    font-size:11px;
-    font-family:monospace;
-    resize:vertical;
-  }
+  .trivia-sil.revealed { filter:none; transform:scale(1.03); }
+  .trivia-sil.canvas-sil { filter:drop-shadow(0 0 8px rgba(244,114,182,.75)); }
+  .trivia-sil.canvas-sil.revealed { filter:none; }
+  .trivia-sil.diff-zoom { transform:scale(1.65); transform-origin:center 35%; }
+  .trivia-sil.diff-rot { transform:rotate(24deg) scale(1.12); }
+  .trivia-sil.revealed.diff-zoom, .trivia-sil.revealed.diff-rot { transform:none; }
+  .trivia-meta-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--muted); }
+  .bonus-tag { font-size:11px; font-weight:800; color:#fde047; background:rgba(234,179,8,.16); border:1px solid rgba(250,204,21,.45); padding:3px 9px; border-radius:999px; }
+  .trivia-opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; flex:1 1 210px; }
+
+  .showcase-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
+  .showcase-slot { background:#160c11; border:1.5px dashed #5b2d3f; border-radius:10px; padding:6px; text-align:center; cursor:pointer; min-height:118px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+  .showcase-slot.filled { border-style:solid; border-color:#facc15; box-shadow:0 0 12px rgba(250,204,21,.2); }
+  .showcase-slot img { width:100%; max-width:92px; aspect-ratio:3/4; object-fit:cover; border-radius:6px; }
+
+  .rarity-breakdown { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .rb-pill { display:inline-flex; align-items:center; gap:4px; background:#160d12; border:1px solid #3f222e; border-radius:999px; padding:3px 8px; font-size:10px; font-weight:700; color:#e5d3da; }
+  .history-strip { display:flex; gap:6px; overflow-x:auto; padding-top:8px; padding-bottom:4px; }
+  .h-pill { display:inline-flex; align-items:center; gap:5px; background:#180f14; border:1px solid #442430; border-radius:999px; padding:4px 9px; font-size:11px; white-space:nowrap; flex-shrink:0; }
+
+  .backup-controls { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .backup-input { width:100%; box-sizing:border-box; margin-top:8px; background:#140b10; color:#f6f1f3; border:1px solid #4a2432; border-radius:8px; padding:8px; font-size:11px; font-family:monospace; resize:vertical; }
 
   .album-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; flex-wrap:wrap; }
   .progress-wrap { width:100%; height:9px; background:#140b10; border-radius:999px; overflow:hidden; margin-top:8px; border:1px solid #4a2432; }
   .progress-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#be123c,#fb7185,#facc15); transition:width .3s ease; }
 
-  /* Buscador y ordenamiento del álbum */
-  .album-tools {
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    margin-top:10px;
-  }
-  .album-search, .album-sort {
-    background:#140b10;
-    color:#f6f1f3;
-    border:1px solid #4a2432;
-    border-radius:8px;
-    padding:6px 10px;
-    font-size:12px;
-    font-family:inherit;
-  }
-  .album-search {
-    flex:1 1 160px;
-    min-width:0;
-  }
-  .album-search::placeholder {
-    color:#9c838d;
-  }
-  .album-sort {
-    flex:0 1 auto;
-    cursor:pointer;
-  }
+  .album-tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .album-search, .album-sort { background:#140b10; color:#f6f1f3; border:1px solid #4a2432; border-radius:8px; padding:6px 10px; font-size:12px; font-family:inherit; }
+  .album-search { flex:1 1 160px; min-width:0; }
+  .album-search::placeholder { color:#9c838d; }
+  .album-sort { flex:0 1 auto; cursor:pointer; }
 
   .filters { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
   .filter-btn { padding:5px 10px; font-size:11px; border-radius:999px; background:#2b1921; color:#e5d3da; border:1px solid #4d2836; }
@@ -523,10 +412,6 @@
 
   .album-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; margin-top:10px; }
   .a-card { position:relative; background:#180f14; border:1.5px solid #442430; border-radius:10px; padding:5px; text-align:center; cursor:pointer; }
-  .a-card.last-pull {
-    box-shadow:none;
-  }
-
   .a-card img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:6px; display:block; background:#0b0c10; }
   .a-card.locked { opacity:.55; cursor:default; }
   .a-card.locked img { filter:grayscale(1) brightness(.35); }
@@ -536,376 +421,102 @@
   .a-name { position:relative; z-index:3; font-size:11px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .a-count { font-size:10px; color:var(--muted); }
 
-  /* Pantalla amplia en PC (6-7 cartas grandes por fila aprovechando el ancho) */
   @media (min-width: 1024px) {
-    body {
-      max-width:min(95vw, 1560px);
-      padding:24px 32px;
-    }
-    .stage {
-      grid-template-columns:repeat(6, minmax(0, 1fr));
-      gap:16px;
-    }
-    .album-grid {
-      grid-template-columns:repeat(6, minmax(0, 1fr));
-      gap:16px;
-      margin-top:14px;
-    }
-    .a-card {
-      padding:8px;
-      border-radius:12px;
-    }
-    .a-name {
-      font-size:13px;
-    }
-    .a-count {
-      font-size:12px;
-    }
+    body { max-width:min(95vw, 1560px); padding:24px 32px; }
+    .stage { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:16px; }
+    .album-grid { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:16px; margin-top:14px; }
+    .a-card { padding:8px; border-radius:12px; }
+    .a-name { font-size:13px; }
+    .a-count { font-size:12px; }
   }
   @media (min-width: 1440px) {
-    .stage,
-    .album-grid {
-      grid-template-columns:repeat(7, minmax(0, 1fr));
-      gap:18px;
-    }
+    .stage, .album-grid { grid-template-columns:repeat(7, minmax(0, 1fr)); gap:18px; }
   }
 
+  .card-frame { position:relative; border-radius:8px; overflow:hidden; }
+  .card-frame img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:#0d0e12; }
+  .card-frame::before { content:""; position:absolute; inset:0; border-radius:8px; pointer-events:none; z-index:2; border:3px solid var(--frame-main, #94a3b8); box-shadow:inset 0 0 0 1.5px var(--frame-inner, rgba(255,255,255,.45)), inset 0 0 14px var(--frame-glow, rgba(148,163,184,.35)), 0 0 10px var(--frame-glow, rgba(148,163,184,.28)); }
+  .card-frame::after { display:none; }
+  .a-card.locked .card-frame::before, .a-card.locked .card-frame::after { opacity:.22; filter:grayscale(1); }
+  .frame-N { --frame-main:#9ca3af; --frame-inner:rgba(229,231,235,.55); --frame-glow:rgba(156,163,175,.32); }
+  .frame-R { --frame-main:#38bdf8; --frame-inner:rgba(186,230,253,.65); --frame-glow:rgba(56,189,248,.42); }
+  .frame-SR { --frame-main:#f59e0b; --frame-inner:rgba(254,240,138,.65); --frame-glow:rgba(245,158,11,.48); }
+  .frame-SSR { --frame-main:#fb7185; --frame-inner:rgba(255,228,230,.7); --frame-glow:rgba(244,63,94,.52); }
+  .frame-UR { --frame-main:#c084fc; --frame-inner:rgba(243,232,255,.72); --frame-glow:rgba(192,132,252,.56); }
+  .frame-USR { --frame-main:#ff2e63; --frame-inner:rgba(255,204,219,.78); --frame-glow:rgba(255,46,99,.64); }
+  .frame-cardone { --frame-main:#facc15; --frame-inner:rgba(254,249,195,.9); --frame-glow:rgba(250,204,21,.75); }
 
+  .fav-strip { display:flex; gap:8px; overflow-x:auto; padding-top:8px; padding-bottom:4px; }
+  .fav-chip { display:inline-flex; align-items:center; gap:6px; background:#26121b; border:1.5px solid #f472b6; box-shadow:0 0 10px rgba(244,114,182,.22); border-radius:999px; padding:4px 10px 4px 5px; font-size:11px; font-weight:700; color:#fce7f3; white-space:nowrap; flex-shrink:0; cursor:pointer; }
+  .fav-chip img { width:24px; height:32px; object-fit:cover; border-radius:5px; display:block; }
+  .fav-chip-remove { background:rgba(255,255,255,.12); border:0; color:#fda4af; border-radius:999px; padding:1px 5px; font-size:10px; line-height:1.2; cursor:pointer; }
+  .fav-add-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+  .fav-select { flex:1 1 200px; min-width:0; background:#140b10; color:#f6f1f3; border:1px solid #4a2432; border-radius:8px; padding:6px 10px; font-size:12px; font-family:inherit; }
 
+  .modal-actions { position:relative; z-index:3; display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .modal-actions > button { margin-top:0; flex:1 1 30%; padding:7px 8px; font-size:11px; }
+  .dl-btn { background:#172554; border:1px solid #38bdf8; color:#e0f2fe; border-radius:9px; font-weight:800; }
+  .pin-btn { background:#3b0764; border:1px solid #c084fc; color:#f3e8ff; border-radius:9px; font-weight:800; }
+  .pin-btn.is-pin { background:linear-gradient(135deg,#7e22ce,#ca8a04); border-color:#fde047; color:#fff; }
+  .fav-btn { position:relative; z-index:3; margin-top:8px; width:100%; padding:7px 10px; border-radius:9px; font-size:12px; font-weight:800; background:#2b1921; border:1px solid #f472b6; color:#fce7f3; }
+  .fav-btn.is-fav { background:linear-gradient(135deg,#be123c,#f59e0b); border-color:#fde047; color:#fff; }
+  .a-card.is-fav { box-shadow:0 0 8px rgba(244,114,182,.22); }
+  .fav-star { position:absolute; top:8px; left:8px; z-index:4; font-size:12px; line-height:1; padding:2px 5px; border-radius:999px; background:rgba(18,9,13,.82); border:1px solid #f472b6; }
+  .badge-max { display:inline-block; font-size:9px; font-weight:900; padding:2px 5px; border-radius:999px; background:#facc15; color:#291504; margin-left:4px; }
+  .streak-tag { font-size:11px; font-weight:700; color:#fde68a; background:rgba(245,158,11,.16); border:1px solid rgba(245,158,11,.35); padding:3px 8px; border-radius:999px; }
+  .rarity-jumps { display:flex; gap:5px; flex-wrap:wrap; margin-top:6px; }
+  .jump-btn { padding:4px 8px; font-size:10px; border-radius:8px; background:#1b0f15; color:#e5d3da; border:1px solid #4d2836; }
+  .jump-btn.active { background:#9d174d; border-color:#f472b6; color:#fff; }
+  .album-grid.compact { grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:12px; }
+  .album-grid.compact .a-top, .album-grid.compact .a-name { display:none; }
+  .album-grid.compact .a-card { padding:4px; border-radius:12px; }
 
-  /* Marco decorativo estilo Cheeks coloreado según la rareza */
-  .card-frame {
-    position:relative;
-    border-radius:8px;
-    overflow:hidden;
-  }
-  .card-frame img {
-    width:100%;
-    aspect-ratio:3/4;
-    object-fit:cover;
-    display:block;
-    background:#0d0e12;
-  }
-  .card-frame::before {
-    content:"";
-    position:absolute;
-    inset:0;
-    border-radius:8px;
-    pointer-events:none;
-    z-index:2;
-    border:3px solid var(--frame-main, #94a3b8);
-    box-shadow:
-      inset 0 0 0 1.5px var(--frame-inner, rgba(255,255,255,.45)),
-      inset 0 0 14px var(--frame-glow, rgba(148,163,184,.35)),
-      0 0 10px var(--frame-glow, rgba(148,163,184,.28));
-  }
-  .card-frame::after {
-    display:none;
-  }
-  .a-card.locked .card-frame::before,
-  .a-card.locked .card-frame::after {
-    opacity:.22;
-    filter:grayscale(1);
-  }
-  .frame-N {
-    --frame-main:#9ca3af;
-    --frame-inner:rgba(229,231,235,.55);
-    --frame-glow:rgba(156,163,175,.32);
-    --frame-corner:#e5e7eb;
-    --frame-accent:rgba(243,244,246,.5);
-  }
-  .frame-R {
-    --frame-main:#38bdf8;
-    --frame-inner:rgba(186,230,253,.65);
-    --frame-glow:rgba(56,189,248,.42);
-    --frame-corner:#bae6fd;
-    --frame-accent:rgba(125,211,252,.65);
-  }
-  .frame-SR {
-    --frame-main:#f59e0b;
-    --frame-inner:rgba(254,240,138,.65);
-    --frame-glow:rgba(245,158,11,.48);
-    --frame-corner:#fef08a;
-    --frame-accent:rgba(251,191,36,.75);
-  }
-  .frame-SSR {
-    --frame-main:#fb7185;
-    --frame-inner:rgba(255,228,230,.7);
-    --frame-glow:rgba(244,63,94,.52);
-    --frame-corner:#fda4af;
-    --frame-accent:rgba(251,113,133,.78);
-  }
-  .frame-UR {
-    --frame-main:#c084fc;
-    --frame-inner:rgba(243,232,255,.72);
-    --frame-glow:rgba(192,132,252,.56);
-    --frame-corner:#e9d5ff;
-    --frame-accent:rgba(216,180,254,.82);
-  }
-  .frame-USR {
-    --frame-main:#ff2e63;
-    --frame-inner:rgba(255,204,219,.78);
-    --frame-glow:rgba(255,46,99,.64);
-    --frame-corner:#ff8fab;
-    --frame-accent:rgba(255,117,159,.88);
-  }
-  .frame-cardone {
-    --frame-main:#facc15;
-    --frame-inner:rgba(254,249,195,.9);
-    --frame-glow:rgba(250,204,21,.75);
-    --frame-corner:#fef08a;
-    --frame-accent:rgba(253,224,71,.95);
-  }
-
-  /* Apartado dedicado de Favoritas */
-  .fav-strip {
-    display:flex;
-    gap:8px;
-    overflow-x:auto;
-    padding-top:8px;
-    padding-bottom:4px;
-  }
-  .fav-chip {
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    background:#26121b;
-    border:1.5px solid #f472b6;
-    box-shadow:0 0 10px rgba(244,114,182,.22);
-    border-radius:999px;
-    padding:4px 10px 4px 5px;
-    font-size:11px;
-    font-weight:700;
-    color:#fce7f3;
-    white-space:nowrap;
-    flex-shrink:0;
-    cursor:pointer;
-  }
-  .fav-chip img {
-    width:24px;
-    height:32px;
-    object-fit:cover;
-    border-radius:5px;
-    display:block;
-  }
-  .fav-chip-remove {
-    background:rgba(255,255,255,.12);
-    border:0;
-    color:#fda4af;
-    border-radius:999px;
-    padding:1px 5px;
-    font-size:10px;
-    line-height:1.2;
-    cursor:pointer;
-  }
-  .fav-add-row {
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    margin-top:8px;
-    align-items:center;
-  }
-  .fav-select {
-    flex:1 1 200px;
-    min-width:0;
-    background:#140b10;
-    color:#f6f1f3;
-    border:1px solid #4a2432;
-    border-radius:8px;
-    padding:6px 10px;
-    font-size:12px;
-    font-family:inherit;
-  }
-  .limit-select {
-    background:#140b10;
-    color:#f6f1f3;
-    border:1px solid #fb7185;
-    border-radius:999px;
-    padding:2px 8px;
-    font-size:11px;
-    font-weight:700;
-    cursor:pointer;
-  }
-
-  /* Favorita / destacar carta */
-  .modal-actions {
-    position:relative;
-    z-index:3;
-    display:flex;
-    gap:8px;
-    margin-top:8px;
-  }
-  .modal-actions .fav-btn,
-  .modal-actions .dl-btn {
-    margin-top:0;
-    flex:1 1 0;
-  }
-  .dl-btn {
-    background:#172554;
-    border:1px solid #38bdf8;
-    color:#e0f2fe;
-    border-radius:9px;
-    padding:7px 10px;
-    font-size:12px;
-    font-weight:800;
-  }
-  .fav-btn {
-    position:relative;
-    z-index:3;
-    margin-top:8px;
-    width:100%;
-    padding:7px 10px;
-    border-radius:9px;
-    font-size:12px;
-    font-weight:800;
-    background:#2b1921;
-    border:1px solid #f472b6;
-    color:#fce7f3;
-  }
-  .fav-btn.is-fav {
-    background:linear-gradient(135deg,#be123c,#f59e0b);
-    border-color:#fde047;
-    color:#fff;
-  }
-  .a-card.is-fav {
-    box-shadow:0 0 8px rgba(244,114,182,.22);
-  }
-  .fav-star {
-    position:absolute;
-    top:8px;
-    left:8px;
-    z-index:4;
-    font-size:12px;
-    line-height:1;
-    padding:2px 5px;
-    border-radius:999px;
-    background:rgba(18,9,13,.82);
-    border:1px solid #f472b6;
-  }
-  .badge-max {
-    display:inline-block;
-    font-size:9px;
-    font-weight:900;
-    padding:2px 5px;
-    border-radius:999px;
-    background:#facc15;
-    color:#291504;
-    margin-left:4px;
-  }
-  .streak-tag {
-    font-size:11px;
-    font-weight:700;
-    color:#fde68a;
-    background:rgba(245,158,11,.16);
-    border:1px solid rgba(245,158,11,.35);
-    padding:3px 8px;
-    border-radius:999px;
-  }
-  .rarity-jumps {
-    display:flex;
-    gap:5px;
-    flex-wrap:wrap;
-    margin-top:6px;
-  }
-  .jump-btn {
-    padding:4px 8px;
-    font-size:10px;
-    border-radius:8px;
-    background:#1b0f15;
-    color:#e5d3da;
-    border:1px solid #4d2836;
-  }
-  .jump-btn.active {
-    background:#9d174d;
-    border-color:#f472b6;
-    color:#fff;
-  }
-  /* Modo sin nombres: cartas más grandes en el álbum */
-  .album-grid.compact {
-    grid-template-columns:repeat(auto-fill,minmax(138px,1fr));
-    gap:12px;
-  }
-  .album-grid.compact .a-top,
-  .album-grid.compact .a-name {
-    display:none;
-  }
-  .album-grid.compact .a-card {
-    padding:4px;
-    border-radius:12px;
-  }
-
-  /* Modal reactivo a rareza + inclinación 3D + lore */
+  /* 4. Modo Galería + PNG */
   .modal { position:fixed; inset:0; background:rgba(12,5,8,.84); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; perspective:900px; }
   .modal.open { display:flex; }
   .modal-box {
-    background:var(--card);
-    border:2px solid #6b3145;
-    border-radius:14px;
-    padding:12px;
-    max-width:340px;
-    width:100%;
-    text-align:center;
-    transform-style:preserve-3d;
+    background:var(--card); border:2px solid #6b3145; border-radius:14px; padding:12px;
+    max-width:340px; width:100%; text-align:center; transform-style:preserve-3d;
     transform:rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition:transform .12s ease-out, box-shadow .25s ease, border-color .25s ease;
-    touch-action:none;
+    transition:transform .12s ease-out, box-shadow .25s ease, border-color .25s ease; touch-action:none;
   }
+  .modal-box.gallery-mode { max-width:92vw; width:auto; background:#090507; border-color:#facc15; padding:8px; transform:none; }
+  .modal-box.gallery-mode img { max-height:80dvh; width:auto; max-width:88vw; aspect-ratio:auto; object-fit:contain; }
+  .modal-box.gallery-mode .modal-title, .modal-box.gallery-mode .modal-lore, .modal-box.gallery-mode .modal-actions, .modal-box.gallery-mode > button.sec { display:none; }
+  .gallery-exit-hint { display:none; position:fixed; top:14px; right:16px; z-index:90; background:rgba(18,9,13,.92); border:1px solid #facc15; color:#fef08a; padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; }
+  .gallery-exit-hint.show { display:block; }
+
   .modal-box.r-UR { box-shadow:0 0 28px rgba(192,132,252,.55); }
   .modal-box.r-USR { box-shadow:0 0 32px rgba(255,46,99,.68); }
   .modal-box.r-cardone { box-shadow:0 0 36px rgba(250,204,21,.78); animation:modalGoldPulse 1.8s ease-in-out infinite; }
-  @keyframes modalGoldPulse {
-    0%, 100% { box-shadow:0 0 24px rgba(250,204,21,.55); }
-    50%      { box-shadow:0 0 42px rgba(254,240,138,.9); }
-  }
+  @keyframes modalGoldPulse { 0%, 100% { box-shadow:0 0 24px rgba(250,204,21,.55); } 50% { box-shadow:0 0 42px rgba(254,240,138,.9); } }
   .modal-box img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; display:block; }
   .modal-title { position:relative; z-index:3; margin-top:10px; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
   .modal-lore { position:relative; z-index:3; margin-top:6px; font-size:12px; color:#d6bfc8; font-style:italic; line-height:1.35; }
 
-  /* Aviso suave (toast) en pantalla */
-  .toast {
-    position:fixed;
-    left:50%;
-    bottom:22px;
-    transform:translate(-50%, 16px);
-    background:rgba(24,12,18,.96);
-    color:#fef2f2;
-    border:1.5px solid #fb7185;
-    box-shadow:0 8px 24px rgba(0,0,0,.55), 0 0 14px rgba(225,29,72,.35);
-    padding:9px 15px;
-    border-radius:999px;
-    font-size:12px;
-    font-weight:700;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity .22s ease, transform .22s ease;
-    z-index:80;
-    max-width:90vw;
-    text-align:center;
-  }
-  .toast.show {
-    opacity:1;
-    transform:translate(-50%, 0);
-  }
+  .profile-card-preview { margin-top:10px; display:none; background:#140b10; border:1px solid #4a2432; border-radius:12px; padding:10px; text-align:center; }
+  .profile-card-preview.show { display:block; }
+  .profile-card-preview img { max-width:100%; border-radius:10px; border:1px solid rgba(250,204,21,.45); }
+  .kbd-hint { font-size:11px; color:var(--muted); margin-top:6px; }
+
+  .toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 16px); background:rgba(24,12,18,.96); color:#fef2f2; border:1.5px solid #fb7185; box-shadow:0 8px 24px rgba(0,0,0,.55), 0 0 14px rgba(225,29,72,.35); padding:9px 15px; border-radius:999px; font-size:12px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .22s ease, transform .22s ease; z-index:80; max-width:90vw; text-align:center; }
+  .toast.show { opacity:1; transform:translate(-50%, 0); }
 
   @media (prefers-reduced-motion: reduce) {
-    body::before,
-    .title-wrap::before,
-    h1.galaxy-title,
-    .holo::after,
-    .slot.shaking,
-    .shimmer-soft::after,
-    .r-cardone,
-    .modal-box.r-cardone {
-      animation:none !important;
-    }
+    body::before, .title-wrap::before, h1.galaxy-title, .holo::after, .slot.shaking, .shimmer-soft::after, .r-cardone, .modal-box.r-cardone, body.screen-shake { animation:none !important; }
   }
 </style>
 
 <div class="neon-frame" aria-hidden="true"></div>
+<div id="screenFlash" class="screen-flash" aria-hidden="true"></div>
+<button type="button" id="galleryExitBtn" class="gallery-exit-hint">✕ Salir de galería (Esc)</button>
 
 <div class="title-wrap">
   <h1 class="galaxy-title">Gachapon de la Galaxia de lighteli</h1>
-  <div class="title-sub">Edición Pro · Álbum Comunitario</div>
+  <div class="title-sub">
+    <span>Edición Pro · Álbum Comunitario</span>
+    <span id="rankTitle">Rango: Viajera Estelar</span>
+  </div>
 </div>
 
 <div class="note">
@@ -918,6 +529,8 @@
 <div class="bar">
   <button id="pull1">Tirar x1</button>
   <button id="pull2" class="sec">Tirar x2</button>
+  <button id="pull10" class="gold">Tirar x10</button>
+  <button id="pullPity" class="gold" style="display:none;">✨ Cofre UR+ Listo</button>
   <a class="btn tip" href="https://ko-fi.com/lighteli" target="_blank" rel="noopener">Apoyar al arte</a>
   <button id="toggleFast" class="sec">Rápido: OFF</button>
   <button id="toggleBg" class="sec">Fondo: ON</button>
@@ -928,18 +541,23 @@
 
 <div class="note stats-row">
   <span id="limitInfo"></span>
-  <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#fda4af;">
-    Límite:
-    <select id="pullLimitSelect" class="limit-select" aria-label="Límite de tiradas">
-      <option value="20">20 tiradas</option>
-    </select>
-  </label>
+  <span id="bonusPullsInfo" class="bonus-tag">🎟️ +0 Tiradas</span>
+  <span id="dustInfo" class="dust-tag">✨ 0 Polvo</span>
+  <span id="loginStreakInfo" class="login-tag">🔥 1 día</span>
   <span id="dupeStreakInfo" class="streak-tag"></span>
   <span id="pityInfo" class="pity-tag"></span>
 </div>
 
+<div id="multiToolbar" class="multi-toolbar">
+  <span id="multiStatus">Multi-tirada en curso...</span>
+  <button type="button" id="btnSkipMulti" class="sm gold">Saltar animación</button>
+</div>
 <div id="stage" class="stage"></div>
+<div id="multiSummary" class="multi-summary"></div>
 <div class="box" id="historyBox" style="display:none"></div>
+
+<div class="box" id="galaxyHubBox"></div>
+<div class="box" id="showcaseBox"></div>
 <div class="box" id="favoritesBox"></div>
 <div class="box" id="album"></div>
 <div class="box" id="rates"></div>
@@ -947,58 +565,55 @@
 <div class="box" id="backupBox">
   <strong>Respaldo y comunidad:</strong>
   <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-    Copia tu resumen para Discord o respalda tu código para no perder tus cartas.
+    Copia tu resumen para Discord, genera tu tarjeta PNG o respalda tu código.
   </div>
   <div class="backup-controls">
     <button type="button" id="btnShareStreak" class="sec sm">Copiar resumen de racha</button>
     <button type="button" id="btnShareAlbum" class="sec sm">Copiar colección completa</button>
+    <button type="button" id="btnGenProfileCard" class="gold sm">🖼 Tarjeta perfil PNG</button>
     <button type="button" id="btnExport" class="sec sm">Copiar código de respaldo</button>
     <button type="button" id="btnToggleImport" class="sec sm">Restaurar código</button>
+  </div>
+  <div id="profileCardPreview" class="profile-card-preview">
+    <img id="profileCardImg" alt="Tarjeta de perfil">
+    <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <a id="profileCardDownload" class="btn sm tip" download="lighteli_perfil.png">Descargar PNG</a>
+      <button type="button" id="btnCloseProfileCard" class="sec sm">Cerrar</button>
+    </div>
   </div>
   <div id="importArea" style="display:none;">
     <textarea id="backupInput" class="backup-input" rows="2" placeholder="Pega aquí tu código de respaldo..."></textarea>
     <button type="button" id="btnConfirmImport" class="sm" style="margin-top:6px;">Cargar álbum</button>
   </div>
+  <div class="kbd-hint">Atajos PC: <strong>1</strong> x1 · <strong>2</strong> x2 · <strong>0</strong> x10 · <strong>←/→</strong> navegar carta · <strong>G</strong> galería · <strong>Esc</strong> cerrar</div>
 </div>
 
-<div id="modal" class="modal" onclick="this.classList.remove('open')">
+<div id="modal" class="modal">
   <div id="modalBox" class="modal-box" onclick="event.stopPropagation()">
     <img id="modalImg" alt="">
     <div id="modalTitle" class="modal-title"></div>
     <div id="modalLore" class="modal-lore"></div>
     <div class="modal-actions">
-      <button type="button" id="modalFavBtn" class="fav-btn">☆ Marcar favorita</button>
-      <button type="button" id="modalDownloadBtn" class="dl-btn">⬇ Guardar foto</button>
+      <button type="button" id="modalFavBtn" class="fav-btn">☆ Favorita</button>
+      <button type="button" id="modalPinBtn" class="pin-btn">📌 Vitrina</button>
+      <button type="button" id="modalDownloadBtn" class="dl-btn">⬇ Guardar</button>
+      <button type="button" id="modalGalleryBtn" class="sec">🖼 Galería</button>
+      <button type="button" id="modalPrevBtn" class="sec">◀ Ant.</button>
+      <button type="button" id="modalNextBtn" class="sec">Sig. ▶</button>
     </div>
-    <button class="sec" style="position:relative;z-index:3;margin-top:8px;width:100%" onclick="document.getElementById('modal').classList.remove('open')">Cerrar</button>
+    <button class="sec" style="position:relative;z-index:3;margin-top:8px;width:100%" id="modalCloseBtn">Cerrar</button>
   </div>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-const RARITY_WEIGHTS = {
-  cardone: 0.1,
-  USR: 1.1,
-  UR: 2.1,
-  SSR: 4.3,
-  SR: 10,
-  R: 24,
-  N: 52
-};
-
+const RARITY_WEIGHTS = { cardone: 0.1, USR: 1.1, UR: 2.1, SSR: 4.3, SR: 10, R: 24, N: 52 };
 const RARITY_ORDER = ["cardone", "USR", "UR", "SSR", "SR", "R", "N"];
-const RARITY_RANK = {
-  cardone: 7,
-  USR: 6,
-  UR: 5,
-  SSR: 4,
-  SR: 3,
-  R: 2,
-  N: 1
-};
+const RARITY_RANK = { cardone: 7, USR: 6, UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
+const DUST_BY_RARITY = { N: 2, R: 3, SR: 5, SSR: 10, UR: 40, USR: 60, cardone: 90 };
+const PITY_GOAL = 40;
 
-/* Puedes editar el campo "lore" de cada carta cuando quieras darle una frase o descripción en el visor */
 const CARDS = [
   { id: "c1",    name: "Lighteli",        rarity: "cardone", file: "1.png",    lore: "La reliquia suprema de la galaxia de lighteli." },
   { id: "c23",   name: "LighteliVT v2",   rarity: "cardone", file: "23.png",   lore: "VT2 de Lighteli." },
@@ -1051,6 +666,13 @@ const CARDS = [
   { id: "c42",   name: "USR #42",         rarity: "USR",     file: "42.png",   lore: "Nueva carta en la carpeta USR." },
 ];
 
+const CONSTELLATIONS = [
+  { id: "set_xmas", title: "❄️ Constelación Invernal", reward: 40, ids: ["c6", "c11", "c25", "c26", "c30"] },
+  { id: "set_crimson", title: "🌹 Eclipse Carmesí", reward: 65, ids: ["c5", "c13", "c14", "c16", "c22", "c24"] },
+  { id: "set_vt", title: "👑 Núcleo de Lighteli", reward: 90, ids: ["c1", "c7", "c19", "c21_1", "c23"] },
+  { id: "set_cozy", title: "🍰 Refugio & Dulzura", reward: 35, ids: ["c2", "c4", "c8", "c9", "c27", "c29"] }
+];
+
 const HOLO_RARITIES = new Set(["UR", "USR", "cardone"]);
 const SOFT_SHIMMER_RARITIES = new Set(["SR", "SSR"]);
 function getRarityEffectClass(rarity, unlocked = true) {
@@ -1059,6 +681,7 @@ function getRarityEffectClass(rarity, unlocked = true) {
   if (SOFT_SHIMMER_RARITIES.has(rarity)) return "shimmer-soft";
   return "";
 }
+
 const KEY = "gacha_album_v3";
 const META_KEY = "gacha_meta_v1";
 const LITE_KEY = "gacha_ios_lite_v2";
@@ -1066,20 +689,43 @@ const FAST_KEY = "gacha_fast_pull_v2";
 const BG_KEY = "gacha_bg_on_v1";
 const SFX_KEY = "gacha_sfx_on_v1";
 
-/* Modo iOS y Rápido inician en OFF por defecto; Fondo y SFX inician en ON por defecto */
 let liteActive = localStorage.getItem(LITE_KEY) === "1";
 let fastPull = localStorage.getItem(FAST_KEY) === "1";
 let bgEnabled = localStorage.getItem(BG_KEY) !== "0";
 let sfxEnabled = localStorage.getItem(SFX_KEY) !== "0";
 
 let album = JSON.parse(localStorage.getItem(KEY) || "{}");
-let meta = JSON.parse(localStorage.getItem(META_KEY) || '{"pity":0,"dupeStreak":0,"favorites":[],"history":[],"lastIds":[]}');
-if (typeof meta.pity !== "number") meta.pity = 0;
-if (typeof meta.dupeStreak !== "number") meta.dupeStreak = 0;
-if (!Array.isArray(meta.favorites)) meta.favorites = [];
-if (!Array.isArray(meta.history)) meta.history = [];
-if (!Array.isArray(meta.lastIds)) meta.lastIds = [];
+let meta = JSON.parse(localStorage.getItem(META_KEY) || "{}");
 
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function initMetaDefaults() {
+  if (typeof meta.pity !== "number") meta.pity = 0;
+  if (typeof meta.dupeStreak !== "number") meta.dupeStreak = 0;
+  if (typeof meta.dust !== "number") meta.dust = 0;
+  if (typeof meta.bonusPulls !== "number") meta.bonusPulls = 0;
+  if (typeof meta.triviaStreak !== "number") meta.triviaStreak = 0;
+  if (typeof meta.totalPulls !== "number") meta.totalPulls = 0;
+  if (!Array.isArray(meta.triviaSolvedIds)) meta.triviaSolvedIds = [];
+  if (!Array.isArray(meta.favorites)) meta.favorites = [];
+  if (!Array.isArray(meta.showcase)) meta.showcase = [];
+  if (!Array.isArray(meta.history)) meta.history = [];
+  if (!Array.isArray(meta.lastIds)) meta.lastIds = [];
+  if (!Array.isArray(meta.claimedSets)) meta.claimedSets = [];
+  if (!meta.daily || meta.daily.date !== todayKey()) {
+    const yesterday = new Date(Date.now() - 86400000);
+    const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+    const prevStreak = (meta.daily && meta.daily.date === yKey) ? (meta.daily.loginStreak || 1) : 0;
+    meta.daily = { date: todayKey(), loginStreak: prevStreak + 1, pullsToday: 0, newToday: 0, triviaWon: 0, claimedQuests: [] };
+    meta.dust += 10;
+  }
+}
+initMetaDefaults();
+
+let hubTab = "forge";
 let albumFilter = "all";
 let albumRarityFilter = "";
 let albumCompact = false;
@@ -1092,14 +738,17 @@ let isDrawing = false;
 let pulseTimer = null;
 let audioCtx = null;
 let toastTimer = null;
+let pendingTimers = [];
+let activeMultiPicks = null;
+let triviaState = null;
 
-/* Control de cola secuencial de carga de imágenes (1 por 1 cuando Modo iOS está ON) */
 let albumRenderSig = "";
 let queueToken = 0;
 const loadedSrcCache = new Set();
 
 const LIMIT_OPT_KEY = "gacha_pull_limit_v1";
-let pullLimit = Number(localStorage.getItem(LIMIT_OPT_KEY)) === 15 ? 15 : 2000;
+const savedLimit = Number(localStorage.getItem(LIMIT_OPT_KEY));
+let pullLimit = [15, 20, 2000].includes(savedLimit) ? savedLimit : 2000;
 function getPullLimit() { return pullLimit; }
 const WINDOW_MS = 15 * 60 * 1000;
 const WINDOW_KEY = "gacha_window_v1";
@@ -1110,9 +759,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.classList.remove("show");
-  }, 2400);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
 }
 
 function applyLiteClass() {
@@ -1122,27 +769,23 @@ function applyLiteClass() {
   btn.textContent = liteActive ? "Modo iOS: ON" : "Modo iOS: OFF";
   btn.classList.toggle("lite-on", liteActive);
 }
-
 function applyFastButton() {
   const btn = document.getElementById("toggleFast");
   if (!btn) return;
   btn.textContent = fastPull ? "Rápido: ON" : "Rápido: OFF";
   btn.classList.toggle("fast-on", fastPull);
 }
-
 function applyBgState() {
   document.body.classList.toggle("bg-off", !bgEnabled);
   if (!bgEnabled) document.body.classList.remove("bg-pulse");
   const btn = document.getElementById("toggleBg");
   if (btn) btn.textContent = bgEnabled ? "Fondo: ON" : "Fondo: OFF";
 }
-
 function applySfxState() {
   const btn = document.getElementById("toggleSfx");
   if (btn) btn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
 }
 
-/* Web Audio API: estrellitas y campana de rareza extrema */
 function getAudioCtx() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
@@ -1155,8 +798,7 @@ function playStarSparkle(pitchBoost = 1) {
   const ctx = getAudioCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
-  const notes = [1318.5, 1760, 2093, 2637];
-  notes.forEach((freq, i) => {
+  [1318.5, 1760, 2093, 2637].forEach((freq, i) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
@@ -1164,21 +806,17 @@ function playStarSparkle(pitchBoost = 1) {
     gain.gain.setValueAtTime(0.0001, now + i * 0.045);
     gain.gain.exponentialRampToValueAtTime(0.045, now + i * 0.045 + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.22);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now + i * 0.045);
-    osc.stop(now + i * 0.045 + 0.24);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now + i * 0.045); osc.stop(now + i * 0.045 + 0.24);
   });
 }
-
 function playExtremeBell(rarity) {
   if (!sfxEnabled) return;
   const ctx = getAudioCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
   const base = rarity === "cardone" ? 987.77 : rarity === "USR" ? 880 : 783.99;
-  const partials = [1, 2.0, 2.756, 4.08];
-  partials.forEach((mult, idx) => {
+  [1, 2.0, 2.756, 4.08].forEach((mult, idx) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = idx === 0 ? "triangle" : "sine";
@@ -1188,105 +826,136 @@ function playExtremeBell(rarity) {
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + decay + 0.05);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + decay + 0.05);
   });
 }
-
-function saveMeta() {
-  localStorage.setItem(META_KEY, JSON.stringify(meta));
-}
-
+function saveMeta() { localStorage.setItem(META_KEY, JSON.stringify(meta)); }
 function triggerBgPulse(rarity) {
   if (!bgEnabled || liteActive || !HOLO_RARITIES.has(rarity)) return;
   document.body.classList.add("bg-pulse");
   clearTimeout(pulseTimer);
-  pulseTimer = setTimeout(() => {
-    document.body.classList.remove("bg-pulse");
-  }, 520);
+  pulseTimer = setTimeout(() => document.body.classList.remove("bg-pulse"), 520);
 }
-
+function triggerRarityFlashAndShake(rarity) {
+  if (liteActive) return;
+  const flash = document.getElementById("screenFlash");
+  const colorMap = { cardone: "rgba(250,204,21,.45)", USR: "rgba(255,46,99,.42)", UR: "rgba(192,132,252,.32)" };
+  if (flash && colorMap[rarity]) {
+    flash.style.background = `radial-gradient(circle, ${colorMap[rarity]}, transparent 72%)`;
+    flash.classList.add("active");
+    setTimeout(() => flash.classList.remove("active"), 260);
+  }
+  if (rarity === "cardone" || rarity === "USR") {
+    document.body.classList.remove("screen-shake");
+    void document.body.offsetWidth;
+    document.body.classList.add("screen-shake");
+    setTimeout(() => document.body.classList.remove("screen-shake"), 340);
+  }
+}
+function attachStageParallax(div) {
+  if (liteActive) return;
+  div.classList.add("parallax-slot");
+  div.addEventListener("pointermove", e => {
+    const r = div.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    div.style.setProperty("--pry", (px * 14).toFixed(1) + "deg");
+    div.style.setProperty("--prx", (-py * 14).toFixed(1) + "deg");
+  });
+  div.addEventListener("pointerleave", () => {
+    div.style.setProperty("--pry", "0deg");
+    div.style.setProperty("--prx", "0deg");
+  });
+}
 function getRecentPulls(now = Date.now()) {
   const saved = JSON.parse(localStorage.getItem(WINDOW_KEY) || "[]");
-  const valid = Array.isArray(saved)
-    ? saved.filter(ts => typeof ts === "number" && now - ts < WINDOW_MS)
-    : [];
+  const valid = Array.isArray(saved) ? saved.filter(ts => typeof ts === "number" && now - ts < WINDOW_MS) : [];
   localStorage.setItem(WINDOW_KEY, JSON.stringify(valid));
   return valid;
 }
-
 function recordPulls(n, now = Date.now()) {
   const valid = getRecentPulls(now);
   for (let i = 0; i < n; i++) valid.push(now);
   localStorage.setItem(WINDOW_KEY, JSON.stringify(valid));
 }
-
+function refundPulls(n) {
+  const valid = getRecentPulls();
+  valid.splice(0, Math.min(n, valid.length));
+  localStorage.setItem(WINDOW_KEY, JSON.stringify(valid));
+}
 function formatWait(ms) {
   const totalSec = Math.max(1, Math.ceil(ms / 1000));
   const min = Math.floor(totalSec / 60);
   const sec = totalSec % 60;
   return min > 0 ? `${min}m ${sec}s` : `${sec}s`;
 }
-
-function getImgPath(card) {
-  return `card/${card.rarity}/${card.file}`;
-}
-
-/* Fallback automático: si un archivo está en .webp y falla, intenta .png (o viceversa) */
+function getImgPath(card) { return `card/${card.rarity}/${card.file}`; }
 function handleImgFallback(imgEl, card) {
   const step = Number(imgEl.dataset.fbStep || "0");
   if (step === 0) {
     imgEl.dataset.fbStep = "1";
-    const altSrc = imgEl.src.endsWith(".webp")
-      ? imgEl.src.replace(/\.webp$/i, ".png")
-      : imgEl.src.replace(/\.png$/i, ".webp");
-    if (altSrc !== imgEl.src) {
-      imgEl.src = altSrc;
-      return;
-    }
+    const altSrc = imgEl.src.endsWith(".webp") ? imgEl.src.replace(/\.webp$/i, ".png") : imgEl.src.replace(/\.png$/i, ".webp");
+    if (altSrc !== imgEl.src) { imgEl.src = altSrc; return; }
   }
   imgEl.onerror = null;
   imgEl.style.outline = "2px solid #ef4444";
-  imgEl.title = "No cargó: " + card.file;
 }
-
-function getActiveRarities() {
-  return Object.keys(RARITY_WEIGHTS).filter(r => CARDS.some(c => c.rarity === r));
-}
-
-function pickRarity() {
+function getActiveRarities() { return Object.keys(RARITY_WEIGHTS).filter(r => CARDS.some(c => c.rarity === r)); }
+function pickRarity(forceHigh = false) {
+  if (forceHigh) {
+    const highPool = ["UR", "USR", "cardone"].filter(r => CARDS.some(c => c.rarity === r));
+    const totalH = highPool.reduce((s, r) => s + RARITY_WEIGHTS[r], 0);
+    let rh = Math.random() * totalH;
+    for (const r of highPool) { rh -= RARITY_WEIGHTS[r]; if (rh <= 0) return r; }
+    return "UR";
+  }
   const active = getActiveRarities();
   const total = active.reduce((s, r) => s + RARITY_WEIGHTS[r], 0);
   let r = Math.random() * total;
-  for (const rarity of active) {
-    r -= RARITY_WEIGHTS[rarity];
-    if (r <= 0) return rarity;
-  }
+  for (const rarity of active) { r -= RARITY_WEIGHTS[rarity]; if (r <= 0) return rarity; }
   return active[0];
 }
-
-function pickCard() {
-  const rarity = pickRarity();
+function pickCard(forceHigh = false) {
+  const rarity = pickRarity(forceHigh);
   const bucket = CARDS.filter(c => c.rarity === rarity);
   const pool = bucket.length ? bucket : CARDS;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function revealSlot(div, card, count, isNew) {
+function triggerStageCelebration(slotEl, card) {
+  const isCardOne = card.rarity === "cardone";
+  slotEl.classList.add("celebrate-hit");
+  showToast(isCardOne ? `👑 ¡JACKPOT! ¡Te salió ${card.name} (cardone)!` : `🎉 ¡INCREÍBLE! ¡Te salió ${card.name} (USR)!`);
+  if (liteActive) return;
+  const burst = document.createElement("div");
+  burst.className = "celebrate-burst";
+  const colors = isCardOne ? ["#facc15", "#fef08a", "#fb7185", "#ffffff", "#f59e0b"] : ["#ff2e63", "#facc15", "#e879f9", "#fda4af", "#ffffff"];
+  const pieces = isCardOne ? 22 : 16;
+  for (let i = 0; i < pieces; i++) {
+    const p = document.createElement("span");
+    const angle = (Math.PI * 2 * i) / pieces + (Math.random() * 0.35 - 0.17);
+    const dist = 48 + Math.random() * 58;
+    p.style.setProperty("--tx", Math.round(Math.cos(angle) * dist) + "px");
+    p.style.setProperty("--ty", Math.round(Math.sin(angle) * dist) + "px");
+    p.style.setProperty("--rot", Math.round(Math.random() * 540 - 270) + "deg");
+    p.style.setProperty("--c", colors[i % colors.length]);
+    burst.appendChild(p);
+  }
+  slotEl.appendChild(burst);
+  setTimeout(() => burst.remove(), 1200);
+}
+
+function revealSlot(div, card, count, isNew, dustGain = 0) {
   const holoClass = getRarityEffectClass(card.rarity, true);
   const src = getImgPath(card);
   div.className = `slot r-${card.rarity} ${holoClass}`;
   div.innerHTML = `
     <span class="tag-last">ÚLTIMA</span>
-    ${isNew ? `<span class="tag-new">¡NUEVA!</span>` : ""}
+    ${isNew ? `<span class="tag-new">¡NUEVA!</span>` : `<span class="tag-dust">+${dustGain}✨</span>`}
     <div class="card-frame frame-${card.rarity}"><img src="${src}" alt="${card.name}" loading="eager" decoding="async"></div>
     <div class="meta">
-      <div class="meta-left">
-        <span class="badge b-${card.rarity}">${card.rarity}</span>
-        <span>${card.name}</span>
-      </div>
+      <div class="meta-left"><span class="badge b-${card.rarity}">${card.rarity}</span><span>${card.name}</span></div>
       <strong>x${count}</strong>
     </div>
   `;
@@ -1296,65 +965,41 @@ function revealSlot(div, card, count, isNew) {
   div.style.cursor = "pointer";
   div.onclick = () => openCardModal(card, count);
 
+  attachStageParallax(div);
   requestAnimationFrame(() => div.classList.add("show"));
   triggerBgPulse(card.rarity);
-  if (card.rarity === "cardone" || card.rarity === "USR") {
-    triggerStageCelebration(div, card);
-  }
-  if (HOLO_RARITIES.has(card.rarity)) {
-    playExtremeBell(card.rarity);
-  } else {
-    playStarSparkle(card.rarity === "SSR" || card.rarity === "SR" ? 1.12 : 1);
-  }
+  triggerRarityFlashAndShake(card.rarity);
+  if (card.rarity === "cardone" || card.rarity === "USR") triggerStageCelebration(div, card);
+  if (HOLO_RARITIES.has(card.rarity)) playExtremeBell(card.rarity);
+  else playStarSparkle(card.rarity === "SSR" || card.rarity === "SR" ? 1.12 : 1);
 }
 
-function triggerStageCelebration(slotEl, card) {
-  const isCardOne = card.rarity === "cardone";
-  slotEl.classList.add("celebrate-hit");
-  showToast(isCardOne
-    ? `👑 ¡JACKPOT! ¡Te salió ${card.name} (cardone)!`
-    : `🎉 ¡INCREÍBLE! ¡Te salió ${card.name} (USR)!`);
-
-  if (liteActive) return;
-  const burst = document.createElement("div");
-  burst.className = "celebrate-burst";
-  const colors = isCardOne
-    ? ["#facc15", "#fef08a", "#fb7185", "#ffffff", "#f59e0b"]
-    : ["#ff2e63", "#facc15", "#e879f9", "#fda4af", "#ffffff"];
-  const pieces = isCardOne ? 22 : 16;
-  for (let i = 0; i < pieces; i++) {
-    const p = document.createElement("span");
-    const angle = (Math.PI * 2 * i) / pieces + (Math.random() * 0.35 - 0.17);
-    const dist = 48 + Math.random() * 58;
-    const tx = Math.round(Math.cos(angle) * dist) + "px";
-    const ty = Math.round(Math.sin(angle) * dist) + "px";
-    const rot = Math.round(Math.random() * 540 - 270) + "deg";
-    p.style.setProperty("--tx", tx);
-    p.style.setProperty("--ty", ty);
-    p.style.setProperty("--rot", rot);
-    p.style.setProperty("--c", colors[i % colors.length]);
-    burst.appendChild(p);
-  }
-  slotEl.appendChild(burst);
-  setTimeout(() => burst.remove(), 1200);
+function renderMultiSummary(picks) {
+  const box = document.getElementById("multiSummary");
+  if (!box) return;
+  if (!picks || picks.length < 10) { box.classList.remove("show"); box.innerHTML = ""; return; }
+  const highs = picks.filter(p => HOLO_RARITIES.has(p.card.rarity));
+  const news = picks.filter(p => p.isNew);
+  const dustTotal = picks.reduce((s, p) => s + p.dustGain, 0);
+  const highBadges = highs.length ? highs.map(p => `<span class="badge b-${p.card.rarity}">${p.card.rarity} ${p.card.name}</span>`).join(" ") : "<span style='color:var(--muted)'>Ninguna UR+ en este lote</span>";
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><strong>✨ Resumen Tirada x10</strong><span>Nuevas: <strong>${news.length}</strong> · Polvo ganado: <strong>+${dustTotal}✨</strong></span></div><div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${highBadges}</div>`;
+  box.classList.add("show");
 }
 
-function draw(n) {
+function draw(n, forcePityChest = false) {
   if (isDrawing) return;
-
-  const now = Date.now();
-  const recent = getRecentPulls(now);
-  const left = Math.max(0, getPullLimit() - recent.length);
-
-  if (left === 0) {
-    const waitMs = WINDOW_MS - (now - recent[0]);
-    showToast(`Límite de ${getPullLimit()} tiradas alcanzado. Vuelve en ${formatWait(waitMs)}.`);
-    updateTimerTexts();
-    return;
-  }
-  if (n > left) {
-    showToast(`Solo te quedan ${left} tirada(s) en esta ventana.`);
-    return;
+  if (!forcePityChest) {
+    const now = Date.now();
+    const recent = getRecentPulls(now);
+    const windowLeft = Math.max(0, getPullLimit() - recent.length);
+    const bonusLeft = Math.max(0, meta.bonusPulls || 0);
+    const totalAvailable = windowLeft + bonusLeft;
+    if (totalAvailable === 0) { showToast(`Límite de ${getPullLimit()} tiradas alcanzado. Vuelve en ${formatWait(WINDOW_MS - (now - recent[0]))}.`); updateTimerTexts(); return; }
+    if (n > totalAvailable) { showToast(`Solo te quedan ${totalAvailable} tirada(s) disponibles.`); return; }
+    const useBonus = Math.min(n, bonusLeft);
+    const useWindow = n - useBonus;
+    if (useBonus > 0) meta.bonusPulls -= useBonus;
+    if (useWindow > 0) recordPulls(useWindow, now);
   }
 
   isDrawing = true;
@@ -1363,14 +1008,20 @@ function draw(n) {
 
   const stage = document.getElementById("stage");
   stage.innerHTML = "";
-
   const picks = [];
   const batchIds = [];
   for (let i = 0; i < n; i++) {
-    const c = pickCard();
+    const useGuarantee = forcePityChest || meta.pity >= PITY_GOAL;
+    const c = pickCard(useGuarantee);
     const isNew = !album[c.id];
     album[c.id] = (album[c.id] || 0) + 1;
-    picks.push({ card: c, count: album[c.id], isNew });
+    const dustGain = isNew ? 0 : (DUST_BY_RARITY[c.rarity] || 2);
+    meta.dust += dustGain;
+    meta.totalPulls += 1;
+    meta.daily.pullsToday += 1;
+    if (isNew) meta.daily.newToday += 1;
+
+    picks.push({ card: c, count: album[c.id], isNew, dustGain });
     batchIds.push(c.id);
 
     const isHigh = HOLO_RARITIES.has(c.rarity);
@@ -1382,12 +1033,7 @@ function draw(n) {
     const div = document.createElement("div");
     if (!fastPull) {
       div.className = `slot shaking ${isHigh ? "high-tier" : ""}`;
-      div.innerHTML = `
-        <div class="capsule">
-          <div class="orb"></div>
-          <span>ABRIENDO...</span>
-        </div>
-      `;
+      div.innerHTML = `<div class="capsule"><div class="orb"></div><span>${useGuarantee ? "GARANTÍA UR+..." : "ABRIENDO..."}</span></div>`;
     } else {
       div.className = "slot";
     }
@@ -1395,74 +1041,72 @@ function draw(n) {
   }
 
   meta.lastIds = batchIds;
-  recordPulls(n, now);
   localStorage.setItem(KEY, JSON.stringify(album));
   saveMeta();
 
+  pendingTimers.forEach(t => clearTimeout(t));
+  pendingTimers = [];
+  activeMultiPicks = { picks, revealed: new Array(picks.length).fill(false) };
+
+  const toolbar = document.getElementById("multiToolbar");
+  const multiStatus = document.getElementById("multiStatus");
+  const summaryBox = document.getElementById("multiSummary");
+  if (summaryBox) summaryBox.classList.remove("show");
+
   const slots = Array.from(stage.children);
   if (fastPull) {
-    picks.forEach((item, idx) => {
-      revealSlot(slots[idx], item.card, item.count, item.isNew);
-    });
-    isDrawing = false;
-    const limitSel = document.getElementById("pullLimitSelect");
-  if (limitSel) {
-    limitSel.value = String(pullLimit);
-    limitSel.onchange = () => {
-      pullLimit = Number(limitSel.value) === 15 ? 15 : 20;
-      localStorage.setItem(LIMIT_OPT_KEY, String(pullLimit));
-      updateTimerTexts();
-      showToast(`Límite cambiado a ${pullLimit} tiradas.`);
-    };
-  }
-  renderInfo(true);
-    return;
+    picks.forEach((item, idx) => { revealSlot(slots[idx], item.card, item.count, item.isNew, item.dustGain); activeMultiPicks.revealed[idx] = true; });
+    if (toolbar) toolbar.classList.remove("show");
+    isDrawing = false; activeMultiPicks = null;
+    renderMultiSummary(picks); renderInfo(true); return;
   }
 
+  if (n >= 10 && toolbar && multiStatus) { toolbar.classList.add("show"); multiStatus.textContent = `Revelando cápsulas: 0 / ${n}`; }
+
   picks.forEach((item, idx) => {
-    const shakeMs = 420 + idx * 160;
-    setTimeout(() => {
-      revealSlot(slots[idx], item.card, item.count, item.isNew);
+    const shakeMs = n >= 10 ? (260 + idx * 110) : (420 + idx * 160);
+    const tid = setTimeout(() => {
+      if (!activeMultiPicks || activeMultiPicks.revealed[idx]) return;
+      revealSlot(slots[idx], item.card, item.count, item.isNew, item.dustGain);
+      activeMultiPicks.revealed[idx] = true;
+      if (n >= 10 && multiStatus) multiStatus.textContent = `Revelando cápsulas: ${activeMultiPicks.revealed.filter(Boolean).length} / ${n}`;
       if (idx === picks.length - 1) {
-        isDrawing = false;
-        renderInfo(true);
+        if (toolbar) toolbar.classList.remove("show");
+        isDrawing = false; activeMultiPicks = null;
+        renderMultiSummary(picks); renderInfo(true);
       }
     }, shakeMs);
+    pendingTimers.push(tid);
   });
 }
 
-/* Inclinación 3D y brillo holográfico en el modal */
 const modalBox = document.getElementById("modalBox");
 function updateModalTilt(clientX, clientY) {
-  if (liteActive) return;
+  if (liteActive || modalBox.classList.contains("gallery-mode")) return;
   const rect = modalBox.getBoundingClientRect();
   const px = (clientX - rect.left) / rect.width - 0.5;
   const py = (clientY - rect.top) / rect.height - 0.5;
-  const ry = (px * 22).toFixed(1);
-  const rx = (-py * 22).toFixed(1);
-  const hx = (px * 120).toFixed(0) + "%";
-  const hy = (py * 35).toFixed(0) + "%";
-  modalBox.style.setProperty("--rx", rx + "deg");
-  modalBox.style.setProperty("--ry", ry + "deg");
-  modalBox.style.setProperty("--holo-x", hx);
-  modalBox.style.setProperty("--holo-y", hy);
+  modalBox.style.setProperty("--rx", (-py * 22).toFixed(1) + "deg");
+  modalBox.style.setProperty("--ry", (px * 22).toFixed(1) + "deg");
+  modalBox.style.setProperty("--holo-x", (px * 120).toFixed(0) + "%");
+  modalBox.style.setProperty("--holo-y", (py * 35).toFixed(0) + "%");
 }
 function resetModalTilt() {
-  modalBox.style.setProperty("--rx", "0deg");
-  modalBox.style.setProperty("--ry", "0deg");
-  modalBox.style.setProperty("--holo-x", "-75%");
-  modalBox.style.setProperty("--holo-y", "0%");
+  modalBox.style.setProperty("--rx", "0deg"); modalBox.style.setProperty("--ry", "0deg");
+  modalBox.style.setProperty("--holo-x", "-75%"); modalBox.style.setProperty("--holo-y", "0%");
 }
 modalBox.addEventListener("pointermove", e => updateModalTilt(e.clientX, e.clientY));
 modalBox.addEventListener("pointerleave", resetModalTilt);
 modalBox.addEventListener("pointerup", resetModalTilt);
 
-function syncModalFavBtn() {
-  const btn = document.getElementById("modalFavBtn");
-  if (!btn || !currentModalCard) return;
+function syncModalButtons() {
+  if (!currentModalCard) return;
+  const favBtn = document.getElementById("modalFavBtn");
+  const pinBtn = document.getElementById("modalPinBtn");
   const isFav = meta.favorites.includes(currentModalCard.id);
-  btn.textContent = isFav ? "★ Favorita" : "☆ Marcar favorita";
-  btn.classList.toggle("is-fav", isFav);
+  const isPin = meta.showcase.includes(currentModalCard.id);
+  if (favBtn) { favBtn.textContent = isFav ? "★ Favorita" : "☆ Favorita"; favBtn.classList.toggle("is-fav", isFav); }
+  if (pinBtn) { pinBtn.textContent = isPin ? "📌 En vitrina" : "📌 Vitrina Top 3"; pinBtn.classList.toggle("is-pin", isPin); }
 }
 
 function openCardModal(card, count) {
@@ -1476,11 +1120,291 @@ function openCardModal(card, count) {
   modalImg.onerror = () => handleImgFallback(modalImg, card);
   modalImg.src = getImgPath(card);
   const maxBadge = count >= MAX_COPY_THRESHOLD ? `<span class="badge-max">MAX</span>` : "";
-  document.getElementById("modalTitle").innerHTML =
-    `<span class="badge b-${card.rarity}">${card.rarity}</span><span>${card.name} · x${count}</span>${maxBadge}`;
+  document.getElementById("modalTitle").innerHTML = `<span class="badge b-${card.rarity}">${card.rarity}</span><span>${card.name} · x${count}</span>${maxBadge}`;
   document.getElementById("modalLore").textContent = card.lore || "";
-  syncModalFavBtn();
+  syncModalButtons();
   modal.classList.add("open");
+}
+
+function exitGalleryMode() {
+  modalBox.classList.remove("gallery-mode");
+  const hint = document.getElementById("galleryExitBtn");
+  if (hint) hint.classList.remove("show");
+}
+function closeModal() {
+  exitGalleryMode();
+  document.getElementById("modal").classList.remove("open");
+}
+document.getElementById("modal").onclick = closeModal;
+document.getElementById("modalCloseBtn").onclick = closeModal;
+
+function stepModalCard(dir) {
+  if (!currentModalCard) return;
+  const unlocked = CARDS.filter(c => (album[c.id] || 0) > 0);
+  if (unlocked.length <= 1) return;
+  const idx = unlocked.findIndex(c => c.id === currentModalCard.id);
+  const nextCard = unlocked[(idx + dir + unlocked.length) % unlocked.length];
+  openCardModal(nextCard, album[nextCard.id] || 1);
+}
+document.getElementById("modalPrevBtn").onclick = () => stepModalCard(-1);
+document.getElementById("modalNextBtn").onclick = () => stepModalCard(1);
+document.getElementById("modalGalleryBtn").onclick = () => {
+  modalBox.classList.toggle("gallery-mode");
+  document.getElementById("galleryExitBtn").classList.toggle("show", modalBox.classList.contains("gallery-mode"));
+};
+document.getElementById("galleryExitBtn").onclick = closeModal;
+
+document.addEventListener("keydown", e => {
+  const modalOpen = document.getElementById("modal").classList.contains("open");
+  if (e.key === "Escape") { closeModal(); return; }
+  if (modalOpen) {
+    if (e.key === "ArrowLeft") stepModalCard(-1);
+    if (e.key === "ArrowRight") stepModalCard(1);
+    if (e.key.toLowerCase() === "g") document.getElementById("modalGalleryBtn").click();
+    return;
+  }
+  const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  if (e.key === "1") draw(1);
+  if (e.key === "2") draw(2);
+  if (e.key === "0") draw(10);
+});
+
+const btnSkipMulti = document.getElementById("btnSkipMulti");
+if (btnSkipMulti) {
+  btnSkipMulti.onclick = () => {
+    if (!activeMultiPicks || !isDrawing) return;
+    pendingTimers.forEach(t => clearTimeout(t));
+    pendingTimers = [];
+    const slots = Array.from(document.getElementById("stage").children);
+    activeMultiPicks.picks.forEach((item, idx) => {
+      if (!activeMultiPicks.revealed[idx]) { revealSlot(slots[idx], item.card, item.count, item.isNew, item.dustGain); activeMultiPicks.revealed[idx] = true; }
+    });
+    document.getElementById("multiToolbar").classList.remove("show");
+    const picks = activeMultiPicks.picks;
+    activeMultiPicks = null; isDrawing = false;
+    renderMultiSummary(picks); renderInfo(true);
+  };
+}
+
+function updateTimerTexts() {
+  const now = Date.now();
+  const lim = getPullLimit();
+  const recent = getRecentPulls(now);
+  const left = Math.max(0, lim - recent.length);
+  const limitEl = document.getElementById("limitInfo");
+  const bonusLeft = Math.max(0, meta.bonusPulls || 0);
+  const totalAvail = left + bonusLeft;
+
+  if (left > 0) limitEl.textContent = `Tiradas (15 min): ${left} / ${lim}`;
+  else if (bonusLeft > 0) limitEl.textContent = `Usando tiradas de misión (${bonusLeft} disp.)`;
+  else limitEl.textContent = `Límite (${lim}/15 min). Vuelve en ${formatWait(WINDOW_MS - (now - recent[0]))}.`;
+
+  const pityEl = document.getElementById("pityInfo");
+  const pityReady = meta.pity >= PITY_GOAL;
+  pityEl.textContent = pityReady ? `✨ Garantía UR+ lista (${meta.pity}/${PITY_GOAL})` : `Pity UR+: ${meta.pity}/${PITY_GOAL}`;
+  pityEl.classList.toggle("ready", pityReady);
+
+  const pityBtn = document.getElementById("pullPity");
+  if (pityBtn) pityBtn.style.display = pityReady ? "inline-block" : "none";
+
+  document.getElementById("bonusPullsInfo").textContent = `🎟️ +${bonusLeft} Tiradas`;
+  document.getElementById("dustInfo").textContent = `✨ ${meta.dust} Polvo`;
+  document.getElementById("loginStreakInfo").textContent = `🔥 Racha: ${meta.daily.loginStreak}d`;
+  document.getElementById("dupeStreakInfo").textContent = `Rep. seguidas: ${meta.dupeStreak}`;
+  document.getElementById("pull1").disabled = isDrawing || totalAvail < 1;
+  document.getElementById("pull2").disabled = isDrawing || totalAvail < 2;
+  document.getElementById("pull10").disabled = isDrawing || totalAvail < 10;
+}
+
+function getDailyQuests() {
+  return [
+    { id: "q_pull5", title: "Abre 5 cápsulas hoy", cur: Math.min(5, meta.daily.pullsToday), goal: 5, pulls: 4 },
+    { id: "q_new2", title: "Descubre 2 cartas nuevas hoy", cur: Math.min(2, meta.daily.newToday), goal: 2, pulls: 6 },
+    { id: "q_trivia1", title: "Acierta 1 silueta en Trivia", cur: Math.min(1, meta.daily.triviaWon), goal: 1, pulls: 5 },
+    { id: "q_show3", title: "Equipa 3 cartas en tu Vitrina", cur: Math.min(3, meta.showcase.length), goal: 3, pulls: 5 }
+  ];
+}
+
+const silhouetteCache = new Map();
+function getSilhouetteDataUrl(card) {
+  if (silhouetteCache.has(card.id)) return silhouetteCache.get(card.id);
+  const rawSrc = getImgPath(card);
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    try {
+      const c = document.createElement("canvas"); c.width = 172; c.height = 228;
+      const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, c.width, c.height);
+      const data = ctx.getImageData(0, 0, c.width, c.height); const px = data.data;
+      let transparentPixels = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i + 3] < 40) transparentPixels++;
+      const hasAlpha = transparentPixels > (px.length / 4) * 0.08;
+      for (let i = 0; i < px.length; i += 4) {
+        if (hasAlpha) {
+          if (px[i + 3] >= 40) { px[i] = 28; px[i + 1] = 10; px[i + 2] = 22; px[i + 3] = 255; } else px[i + 3] = 0;
+        } else {
+          const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          const v = lum > 110 ? 28 : 10;
+          px[i] = v; px[i + 1] = Math.round(v * 0.45); px[i + 2] = Math.round(v * 0.75); px[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(data, 0, 0);
+      silhouetteCache.set(card.id, c.toDataURL("image/png"));
+      if (hubTab === "trivia") renderGalaxyHub();
+    } catch (_) {}
+  };
+  img.src = rawSrc;
+  return rawSrc;
+}
+
+function buildTriviaRound(forceNew = false) {
+  if (!forceNew && triviaState && !triviaState.answered) return triviaState;
+  const solvedSet = new Set(meta.triviaSolvedIds || []);
+  const unsolved = CARDS.filter(c => !solvedSet.has(c.id));
+  const pool = unsolved.length >= 4 ? unsolved : CARDS;
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const others = CARDS.filter(c => c.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = [target, ...others].sort(() => Math.random() - 0.5);
+  const streak = meta.triviaStreak || 0;
+  const mode = streak >= 5 ? "rot" : streak >= 2 ? "zoom" : "normal";
+  const bonusDust = mode === "rot" ? 12 : mode === "zoom" ? 10 : 8;
+  triviaState = { target, options, answered: false, won: false, hintUsed: false, mode, bonusDust };
+  return triviaState;
+}
+
+function forgeMissingByRarity(rarity, cost) {
+  if (meta.dust < cost) { showToast(`Necesitas ${cost} ✨ de Polvo Estelar.`); return; }
+  const missing = CARDS.filter(c => c.rarity === rarity && !album[c.id]);
+  if (!missing.length) { showToast(`Ya tienes todas las cartas ${rarity}.`); return; }
+  meta.dust -= cost;
+  const chosen = missing[Math.floor(Math.random() * missing.length)];
+  album[chosen.id] = 1;
+  meta.lastIds = [chosen.id];
+  meta.history.unshift({ id: chosen.id, name: chosen.name, rarity: chosen.rarity });
+  if (meta.history.length > 15) meta.history.length = 15;
+  localStorage.setItem(KEY, JSON.stringify(album));
+  saveMeta();
+  playExtremeBell(chosen.rarity);
+  renderInfo(true);
+  openCardModal(chosen, 1);
+  showToast(`✨ ¡Forjaste ${chosen.name} (${chosen.rarity})!`);
+}
+
+function renderGalaxyHub() {
+  const hubEl = document.getElementById("galaxyHubBox");
+  const quests = getDailyQuests();
+  const claimableQuests = quests.filter(q => q.cur >= q.goal && !meta.daily.claimedQuests.includes(q.id)).length;
+  const claimableSets = CONSTELLATIONS.filter(s => s.ids.every(id => (album[id] || 0) > 0) && !meta.claimedSets.includes(s.id)).length;
+
+  let bodyHtml = "";
+  if (hubTab === "forge") {
+    const recipes = [
+      { rarity: "N", cost: 15, label: "Carta N Faltante" },
+      { rarity: "R", cost: 35, label: "Carta R Faltante" },
+      { rarity: "SR", cost: 80, label: "Carta SR Faltante" },
+      { rarity: "SSR", cost: 160, label: "Carta SSR Faltante" },
+      { rarity: "UR", cost: 320, label: "Carta UR Faltante" }
+    ];
+    bodyHtml = `<div style="font-size:12px;color:var(--muted);">Cada carta repetida se convierte en <strong>Polvo Estelar (✨)</strong>.</div><div class="forge-grid">` +
+      recipes.map(r => {
+        const missingCount = CARDS.filter(c => c.rarity === r.rarity && !album[c.id]).length;
+        const disabled = missingCount === 0 || meta.dust < r.cost;
+        return `<div class="forge-card"><div><span class="badge b-${r.rarity}">${r.rarity}</span> <strong>${r.label}</strong></div><small>${missingCount > 0 ? `Faltan ${missingCount}` : "¡Completada!"}</small><button type="button" class="sm ${disabled ? "sec" : "gold"}" data-forge-rarity="${r.rarity}" data-forge-cost="${r.cost}" ${disabled ? "disabled" : ""}>${missingCount === 0 ? "Completada" : `Forjar (${r.cost} ✨)`}</button></div>`;
+      }).join("") +
+      `<div class="forge-card"><div><span class="badge b-cardone">BONUS</span> <strong>+3 Tiradas extra</strong></div><small>Libera espacio en el contador de 15 min.</small><button type="button" class="sm ${meta.dust < 25 ? "sec" : ""}" id="btnBuyRefund" ${meta.dust < 25 ? "disabled" : ""}>Canjear (25 ✨)</button></div></div>`;
+  } else if (hubTab === "quests") {
+    bodyHtml = `<div class="quest-list">` + quests.map(q => {
+      const claimed = meta.daily.claimedQuests.includes(q.id);
+      const ready = q.cur >= q.goal && !claimed;
+      const pct = Math.round((q.cur / q.goal) * 100);
+      return `<div class="quest-item ${claimed ? "done" : ""}"><div class="quest-info"><div class="quest-title">${q.title} (${q.cur}/${q.goal})</div><div class="quest-bar"><div style="width:${pct}%"></div></div></div><button type="button" class="sm ${ready ? "gold" : "sec"}" data-claim-quest="${q.id}" ${ready ? "" : "disabled"}>${claimed ? "✓ Reclamada" : ready ? `Reclamar +${q.pulls}🎟️` : `+${q.pulls} tiradas`}</button></div>`;
+    }).join("") + `</div>`;
+  } else if (hubTab === "sets") {
+    bodyHtml = `<div class="sets-grid">` + CONSTELLATIONS.map(s => {
+      const have = s.ids.filter(id => (album[id] || 0) > 0).length;
+      const done = have === s.ids.length;
+      const claimed = meta.claimedSets.includes(s.id);
+      const minis = s.ids.map(id => {
+        const c = CARDS.find(x => x.id === id);
+        if (!c) return "";
+        const ok = (album[id] || 0) > 0;
+        return `<img class="set-mini ${ok ? "" : "locked"}" src="${getImgPath(c)}" alt="${ok ? c.name : "?"}">`;
+      }).join("");
+      return `<div class="set-card ${done ? "complete" : ""}"><div style="display:flex;justify-content:space-between;gap:6px;"><strong style="font-size:12px;">${s.title}</strong><span style="font-size:11px;color:#fda4af;">${have}/${s.ids.length}</span></div><div class="set-mini-row">${minis}</div><button type="button" class="sm ${done && !claimed ? "gold" : "sec"}" style="margin-top:8px;width:100%;" data-claim-set="${s.id}" ${done && !claimed ? "" : "disabled"}>${claimed ? "✓ Sello obtenido" : done ? `Reclamar +${s.reward}✨` : `Recompensa: +${s.reward}✨`}</button></div>`;
+    }).join("") + `</div>`;
+  } else if (hubTab === "trivia") {
+    const t = buildTriviaRound(false);
+    const silUrl = t.answered ? getImgPath(t.target) : getSilhouetteDataUrl(t.target);
+    const isCanvasSil = !t.answered && silhouetteCache.has(t.target.id);
+    const diffLabel = t.mode === "rot" ? "Rotada 24°" : t.mode === "zoom" ? "Zoom" : "Clásica";
+    const diffClass = !t.answered && t.mode === "zoom" ? "diff-zoom" : (!t.answered && t.mode === "rot" ? "diff-rot" : "");
+    const clue = t.target.lore && !t.target.lore.startsWith("Nueva carta") ? `"${t.target.lore}"` : `Carpeta ${t.target.rarity}`;
+    const maskedName = t.target.name[0] + "•".repeat(Math.max(2, t.target.name.length - 1));
+    bodyHtml = `
+      <div class="trivia-meta-row">
+        <span>Silueta (${diffLabel}) · Premio: <strong>+${t.bonusDust || 8} ✨ Polvo</strong></span>
+        <span style="color:#fde047;font-weight:700;">Racha: ${meta.triviaStreak || 0} 🔥 · Resueltas: ${(meta.triviaSolvedIds || []).length}/${CARDS.length}</span>
+      </div>
+      <div class="trivia-wrap">
+        <img class="trivia-sil ${diffClass} ${isCanvasSil ? "canvas-sil" : ""} ${t.answered ? "revealed" : ""}" src="${silUrl}" alt="Silueta" oncontextmenu="return false">
+        <div style="flex:1 1 210px;">
+          <div style="font-size:12px;color:#fce7f3;margin-bottom:7px;"><span class="badge b-${t.target.rarity}">${t.target.rarity}</span> <em>${clue}</em>${t.hintUsed && !t.answered ? `<div style="margin-top:4px;color:#fde047;font-size:11px;">Inicial: <strong>${maskedName}</strong></div>` : ""}</div>
+          <div class="trivia-opts">${t.options.map(opt => `<button type="button" class="${t.answered && opt.id === t.target.id ? "gold sm" : "sec sm"}" data-trivia-pick="${opt.id}" ${t.answered ? "disabled" : ""}>${opt.name}</button>`).join("")}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            ${!t.answered && !t.hintUsed ? `<button type="button" class="sec sm" id="btnTriviaHint" ${meta.dust < 2 ? "disabled" : ""}>💡 Pista (2 ✨)</button>` : ""}
+            ${t.answered ? `<button type="button" class="sm" id="btnNextTrivia">Siguiente silueta →</button>` : ""}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  hubEl.innerHTML = `
+    <div class="hub-tabs">
+      <button type="button" class="hub-tab ${hubTab === "forge" ? "active" : ""}" data-hub="forge">⚗️ Forja (${meta.dust}✨)</button>
+      <button type="button" class="hub-tab ${hubTab === "quests" ? "active" : ""}" data-hub="quests">📜 Misiones${claimableQuests ? ` (${claimableQuests})` : ""}</button>
+      <button type="button" class="hub-tab ${hubTab === "sets" ? "active" : ""}" data-hub="sets">🌌 Constelaciones${claimableSets ? ` (${claimableSets})` : ""}</button>
+      <button type="button" class="hub-tab ${hubTab === "trivia" ? "active" : ""}" data-hub="trivia">🎭 Silueta</button>
+    </div>${bodyHtml}`;
+
+  hubEl.querySelectorAll("[data-hub]").forEach(btn => { btn.onclick = () => { hubTab = btn.dataset.hub; renderGalaxyHub(); }; });
+  hubEl.querySelectorAll("[data-forge-rarity]").forEach(btn => { btn.onclick = () => forgeMissingByRarity(btn.dataset.forgeRarity, Number(btn.dataset.forgeCost)); });
+  const buyRefundBtn = document.getElementById("btnBuyRefund");
+  if (buyRefundBtn) buyRefundBtn.onclick = () => { if (meta.dust < 25) return; meta.dust -= 25; refundPulls(3); saveMeta(); renderInfo(true); showToast("✨ +3 tiradas recuperadas."); };
+  hubEl.querySelectorAll("[data-claim-quest]").forEach(btn => {
+    btn.onclick = () => {
+      const q = getDailyQuests().find(x => x.id === btn.dataset.claimQuest);
+      if (!q || q.cur < q.goal || meta.daily.claimedQuests.includes(q.id)) return;
+      meta.daily.claimedQuests.push(q.id); meta.bonusPulls += q.pulls; saveMeta(); playStarSparkle(1.2); renderInfo(true); showToast(`📜 +${q.pulls} tiradas 🎟️`);
+    };
+  });
+  hubEl.querySelectorAll("[data-claim-set]").forEach(btn => {
+    btn.onclick = () => {
+      const s = CONSTELLATIONS.find(x => x.id === btn.dataset.claimSet);
+      if (!s || meta.claimedSets.includes(s.id) || !s.ids.every(id => (album[id] || 0) > 0)) return;
+      meta.claimedSets.push(s.id); meta.dust += s.reward; saveMeta(); playExtremeBell("UR"); renderInfo(true); showToast(`🌌 ¡${s.title}! +${s.reward} ✨`);
+    };
+  });
+  const hintBtn = document.getElementById("btnTriviaHint");
+  if (hintBtn) hintBtn.onclick = () => { if (!triviaState || triviaState.answered || triviaState.hintUsed || meta.dust < 2) return; meta.dust -= 2; triviaState.hintUsed = true; saveMeta(); renderInfo(true); };
+  hubEl.querySelectorAll("[data-trivia-pick]").forEach(btn => {
+    btn.onclick = () => {
+      if (!triviaState || triviaState.answered) return;
+      triviaState.answered = true;
+      const won = btn.dataset.triviaPick === triviaState.target.id;
+      triviaState.won = won;
+      if (won) {
+        const gain = triviaState.bonusDust || 8;
+        meta.dust += gain; meta.daily.triviaWon += 1; meta.triviaStreak += 1;
+        if (!meta.triviaSolvedIds.includes(triviaState.target.id)) meta.triviaSolvedIds.push(triviaState.target.id);
+        saveMeta(); playStarSparkle(1.25); showToast(`🎉 ¡Correcto! +${gain} ✨`); renderInfo(true);
+      } else {
+        meta.triviaStreak = 0; saveMeta(); showToast(`Era ${triviaState.target.name}.`); renderGalaxyHub();
+      }
+    };
+  });
+  const nextTriviaBtn = document.getElementById("btnNextTrivia");
+  if (nextTriviaBtn) nextTriviaBtn.onclick = () => { buildTriviaRound(true); renderGalaxyHub(); };
 }
 
 function matchesFilter(card, count) {
@@ -1491,111 +1415,26 @@ function matchesFilter(card, count) {
   if (albumFilter === "favs" && !meta.favorites.includes(card.id)) return false;
   if (albumFilter === "high" && card.rarity !== "USR" && card.rarity !== "cardone") return false;
   if (albumRarityFilter && card.rarity !== albumRarityFilter) return false;
-
   if (albumSearch.trim()) {
     const q = albumSearch.trim().toLowerCase();
-    const unlocked = count > 0;
-    const haystack = unlocked
-      ? `${card.name} ${card.rarity} ${card.lore || ""}`.toLowerCase()
-      : `${card.rarity} ???`.toLowerCase();
-    if (!haystack.includes(q)) return false;
+    const hay = count > 0 ? `${card.name} ${card.rarity} ${card.lore || ""}`.toLowerCase() : `${card.rarity} ???`.toLowerCase();
+    if (!hay.includes(q)) return false;
   }
   return true;
 }
-
 function sortCardsList(list) {
   const copy = [...list];
   const lastSet = new Set(meta.lastIds);
-  if (albumSort === "rarity") {
-    copy.sort((a, b) => (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0));
-  } else if (albumSort === "dupes") {
-    copy.sort((a, b) => (album[b.id] || 0) - (album[a.id] || 0) || (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0));
-  } else if (albumSort === "recent") {
-    copy.sort((a, b) => (lastSet.has(b.id) ? 1 : 0) - (lastSet.has(a.id) ? 1 : 0) || (album[b.id] || 0) - (album[a.id] || 0));
-  }
+  if (albumSort === "rarity") copy.sort((a, b) => (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0));
+  else if (albumSort === "dupes") copy.sort((a, b) => (album[b.id] || 0) - (album[a.id] || 0));
+  else if (albumSort === "recent") copy.sort((a, b) => (lastSet.has(b.id) ? 1 : 0) - (lastSet.has(a.id) ? 1 : 0));
   return copy;
-}
-
-/* Carga las imágenes del álbum de 1 en 1 cuando Modo iOS está ON */
-function loadImagesSequentially(items, token) {
-  let index = 0;
-  function loadNext() {
-    if (token !== queueToken) return;
-    if (index >= items.length) return;
-    const { img, src, cardEl, card } = items[index++];
-    if (loadedSrcCache.has(src)) {
-      img.src = src;
-      img.classList.add("loaded");
-      cardEl.classList.remove("img-pending");
-      loadNext();
-      return;
-    }
-    let settled = false;
-    const finish = (ok) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(guardTimer);
-      if (ok) {
-        loadedSrcCache.add(src);
-        img.classList.add("loaded");
-        cardEl.classList.remove("img-pending");
-      } else {
-        handleImgFallback(img, card);
-        img.classList.add("loaded");
-        cardEl.classList.remove("img-pending");
-      }
-      setTimeout(loadNext, 55);
-    };
-    const guardTimer = setTimeout(() => finish(false), 9000);
-    img.onload = () => finish(true);
-    img.onerror = () => finish(false);
-    img.src = src;
-  }
-  loadNext();
-}
-
-/* Actualiza solo textos de tiempo/botones cada segundo sin reconstruir el DOM ni provocar parpadeos */
-function updateTimerTexts() {
-  const now = Date.now();
-  const lim = getPullLimit();
-  const recent = getRecentPulls(now);
-  const left = Math.max(0, lim - recent.length);
-  const limitEl = document.getElementById("limitInfo");
-
-  if (left > 0) {
-    limitEl.textContent = `Tiradas disponibles (15 min): ${left} / ${lim}`;
-  } else {
-    const waitMs = WINDOW_MS - (now - recent[0]);
-    limitEl.textContent = `Límite alcanzado (${lim}/15 min). Próxima tirada en ${formatWait(waitMs)}.`;
-  }
-
-  document.getElementById("pityInfo").textContent = `Sin UR+: ${meta.pity} tirada(s)`;
-  document.getElementById("dupeStreakInfo").textContent = `Racha rep.: ${meta.dupeStreak}`;
-  document.getElementById("pull1").disabled = isDrawing || left < 1;
-  document.getElementById("pull2").disabled = isDrawing || left < 2;
 }
 
 function renderInfo(forceRebuild = false) {
   updateTimerTexts();
-
-  const sig = JSON.stringify({
-    album,
-    filter: albumFilter,
-    rarityFilter: albumRarityFilter,
-    compact: albumCompact,
-    hideDupes,
-    favorites: meta.favorites,
-    dupeStreak: meta.dupeStreak,
-    sort: albumSort,
-    search: albumSearch,
-    history: meta.history,
-    lastIds: meta.lastIds,
-    lite: liteActive
-  });
-
-  if (!forceRebuild && sig === albumRenderSig) {
-    return;
-  }
+  const sig = JSON.stringify({ album, albumFilter, albumRarityFilter, albumCompact, hideDupes, albumSort, albumSearch, meta, liteActive });
+  if (!forceRebuild && sig === albumRenderSig) return;
   albumRenderSig = sig;
 
   const owned = CARDS.filter(c => album[c.id]).length;
@@ -1603,145 +1442,67 @@ function renderInfo(forceRebuild = false) {
   const totalCopies = CARDS.reduce((sum, c) => sum + (album[c.id] || 0), 0);
   const totalDupes = Math.max(0, totalCopies - owned);
 
-  const highCards = CARDS.filter(c => c.rarity === "USR" || c.rarity === "cardone");
-  const highOwned = highCards.filter(c => album[c.id]).length;
-  const badgeEl = document.getElementById("masterBadge");
-  const lastBannerEl = document.getElementById("lastCardBanner");
+  const rankEl = document.getElementById("rankTitle");
+  if (rankEl) rankEl.textContent = `Rango: ${owned === CARDS.length ? "Deidad de la Galaxia" : pct >= 75 ? "Guardiana Estelar" : pct >= 45 ? "Cazadora Cósmica" : pct >= 20 ? "Exploradora Lunar" : "Viajera Estelar"}`;
 
-  if (owned === CARDS.length) {
-    badgeEl.textContent = `👑 ¡ÁLBUM COMPLETO (${CARDS.length}/${CARDS.length})! Colección legendaria desbloqueada`;
-    badgeEl.classList.add("show");
-  } else if (highCards.length > 0 && highOwned === highCards.length) {
-    badgeEl.textContent = "✨ ¡Colección USR / Card One completada!";
-    badgeEl.classList.add("show");
-  } else if (pct >= 50) {
-    badgeEl.textContent = `🌟 ¡Hito desbloqueado: ${pct}% del álbum reunido!`;
-    badgeEl.classList.add("show");
-  } else {
-    badgeEl.classList.remove("show");
-  }
+  const badgeEl = document.getElementById("masterBadge");
+  if (owned === CARDS.length) { badgeEl.textContent = `👑 ¡ÁLBUM COMPLETO (${CARDS.length}/${CARDS.length})!`; badgeEl.classList.add("show"); }
+  else if (pct >= 50) { badgeEl.textContent = `🌟 ¡Hito desbloqueado: ${pct}% del álbum reunido!`; badgeEl.classList.add("show"); }
+  else badgeEl.classList.remove("show");
 
   const missingCards = CARDS.filter(c => !album[c.id]);
-  if (missingCards.length === 1) {
-    const only = missingCards[0];
-    lastBannerEl.textContent = `🎯 ¡Última carta! Te falta ${only.rarity} (${only.name}) para el 100%`;
-    lastBannerEl.classList.add("show");
-  } else {
-    lastBannerEl.classList.remove("show");
-  }
+  const lastBannerEl = document.getElementById("lastCardBanner");
+  if (missingCards.length === 1) { lastBannerEl.textContent = `🎯 ¡Última carta! Te falta ${missingCards[0].rarity} (${missingCards[0].name})`; lastBannerEl.classList.add("show"); }
+  else lastBannerEl.classList.remove("show");
 
   const historyBox = document.getElementById("historyBox");
   if (meta.history.length > 0) {
     historyBox.style.display = "block";
-    const pills = meta.history.map(h => {
-      const shortName = h.name.replace(/^(N|R|SR|SSR|UR|USR)\s*#?/i, "").trim() || h.rarity;
-      return `<span class="h-pill"><span class="badge b-${h.rarity}">${h.rarity}</span><span>${shortName}</span></span>`;
-    }).join("");
-    historyBox.innerHTML = `<strong>Últimas tiradas (${meta.history.length}):</strong><div class="history-strip">${pills}</div>`;
-  } else {
-    historyBox.style.display = "none";
-  }
+    historyBox.innerHTML = `<strong>Últimas tiradas (${meta.history.length}):</strong><div class="history-strip">` + meta.history.map(h => `<span class="h-pill"><span class="badge b-${h.rarity}">${h.rarity}</span><span>${h.name}</span></span>`).join("") + `</div>`;
+  } else historyBox.style.display = "none";
+
+  renderGalaxyHub();
+
+  const showcaseBox = document.getElementById("showcaseBox");
+  showcaseBox.innerHTML = `<div class="album-head"><strong>🏆 Vitrina Top 3 (${meta.showcase.length}/3)</strong><span style="font-size:11px;color:var(--muted);">Fija tus 3 favoritas desde el visor</span></div><div class="showcase-grid">` +
+    [0, 1, 2].map(idx => {
+      const card = meta.showcase[idx] ? CARDS.find(c => c.id === meta.showcase[idx]) : null;
+      if (card && album[card.id]) return `<div class="showcase-slot filled" data-show-open="${card.id}"><img src="${getImgPath(card)}" alt="${card.name}"><div style="margin-top:5px;font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span class="badge b-${card.rarity}">${card.rarity}</span> ${card.name}</div></div>`;
+      return `<div class="showcase-slot"><span style="font-size:18px;">＋</span><span style="font-size:11px;color:var(--muted);margin-top:4px;">Espacio #${idx + 1}</span></div>`;
+    }).join("") + `</div>`;
+  showcaseBox.querySelectorAll("[data-show-open]").forEach(el => { el.onclick = () => { const c = CARDS.find(x => x.id === el.dataset.showOpen); if (c) openCardModal(c, album[c.id] || 1); }; });
 
   const favoritesBox = document.getElementById("favoritesBox");
   const favCards = CARDS.filter(c => meta.favorites.includes(c.id));
-  const unlockedCards = CARDS.filter(c => (album[c.id] || 0) > 0);
-  const favChipsHtml = favCards.length
-    ? favCards.map(c => `<div class="fav-chip" data-fav-open="${c.id}">
-        <img src="${getImgPath(c)}" alt="${c.name}" loading="lazy" decoding="async">
-        <span class="badge b-${c.rarity}">${c.rarity}</span>
-        <span>${c.name}</span>
-        <button type="button" class="fav-chip-remove" data-fav-remove="${c.id}" title="Quitar de favoritas">✕</button>
-      </div>`).join("")
-    : `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Aún no tienes cartas favoritas. Agrégalas aquí o desde el visor.</div>`;
-
-  const favOptionsHtml = unlockedCards.length
-    ? unlockedCards.map(c => {
-        const mark = meta.favorites.includes(c.id) ? "★ " : "";
-        return `<option value="${c.id}">${mark}[${c.rarity}] ${c.name} (x${album[c.id]})</option>`;
-      }).join("")
-    : `<option value="">Desbloquea cartas tirando primero</option>`;
-
-  favoritesBox.innerHTML = `
-    <div class="album-head">
-      <strong>★ Favoritas (${favCards.length})</strong>
-      <button type="button" class="filter-btn ${albumFilter === "favs" ? "active" : ""}" id="jumpFavsFilterBtn">Ver en álbum</button>
-    </div>
-    <div class="fav-strip">${favChipsHtml}</div>
-    <div class="fav-add-row">
-      <select id="favCardSelect" class="fav-select" ${unlockedCards.length ? "" : "disabled"}>${favOptionsHtml}</select>
-      <button type="button" class="sm" id="btnAddFavCard" ${unlockedCards.length ? "" : "disabled"}>+ Agregar / Quitar favorita</button>
-    </div>
-  `;
-
-  favoritesBox.querySelectorAll("[data-fav-open]").forEach(el => {
-    el.onclick = () => {
-      const card = CARDS.find(c => c.id === el.dataset.favOpen);
-      if (card) openCardModal(card, album[card.id] || 1);
-    };
-  });
+  const unlockedCards = CARDS.filter(c => album[c.id] > 0);
+  favoritesBox.innerHTML = `<div class="album-head"><strong>★ Favoritas (${favCards.length})</strong><button type="button" class="filter-btn ${albumFilter === "favs" ? "active" : ""}" id="jumpFavsFilterBtn">Ver en álbum</button></div><div class="fav-strip">` +
+    (favCards.length ? favCards.map(c => `<div class="fav-chip" data-fav-open="${c.id}"><img src="${getImgPath(c)}" alt="${c.name}" loading="lazy"><span class="badge b-${c.rarity}">${c.rarity}</span><span>${c.name}</span><button type="button" class="fav-chip-remove" data-fav-remove="${c.id}">✕</button></div>`).join("") : `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Sin favoritas aún.</div>`) +
+    `</div><div class="fav-add-row"><select id="favCardSelect" class="fav-select" ${unlockedCards.length ? "" : "disabled"}>` +
+    (unlockedCards.length ? unlockedCards.map(c => `<option value="${c.id}">${meta.favorites.includes(c.id) ? "★ " : ""}[${c.rarity}] ${c.name} (x${album[c.id]})</option>`).join("") : `<option value="">Desbloquea cartas primero</option>`) +
+    `</select><button type="button" class="sm" id="btnAddFavCard" ${unlockedCards.length ? "" : "disabled"}>+ Agregar / Quitar</button></div>`;
+  favoritesBox.querySelectorAll("[data-fav-open]").forEach(el => { el.onclick = () => { const c = CARDS.find(x => x.id === el.dataset.favOpen); if (c) openCardModal(c, album[c.id] || 1); }; });
   favoritesBox.querySelectorAll("[data-fav-remove]").forEach(btn => {
-    btn.onclick = ev => {
-      ev.stopPropagation();
-      const id = btn.dataset.favRemove;
-      meta.favorites = meta.favorites.filter(x => x !== id);
-      saveMeta();
-      if (currentModalCard && currentModalCard.id === id) syncModalFavBtn();
-      renderInfo(true);
-      showToast("Quitada de favoritas.");
-    };
+    btn.onclick = ev => { ev.stopPropagation(); meta.favorites = meta.favorites.filter(x => x !== btn.dataset.favRemove); saveMeta(); syncModalButtons(); renderInfo(true); };
   });
   const btnAddFav = document.getElementById("btnAddFavCard");
-  if (btnAddFav) {
-    btnAddFav.onclick = () => {
-      const sel = document.getElementById("favCardSelect");
-      const id = sel && sel.value;
-      if (!id) return;
-      const idx = meta.favorites.indexOf(id);
-      if (idx >= 0) {
-        meta.favorites.splice(idx, 1);
-        showToast("Quitada de favoritas.");
-      } else {
-        meta.favorites.push(id);
-        showToast("Agregada a favoritas ★");
-      }
-      saveMeta();
-      if (currentModalCard && currentModalCard.id === id) syncModalFavBtn();
-      renderInfo(true);
-    };
-  }
-  const jumpFavsBtn = document.getElementById("jumpFavsFilterBtn");
-  if (jumpFavsBtn) {
-    jumpFavsBtn.onclick = () => {
-      albumFilter = albumFilter === "favs" ? "all" : "favs";
-      renderInfo(true);
-      document.getElementById("album").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    };
-  }
+  if (btnAddFav) btnAddFav.onclick = () => {
+    const id = document.getElementById("favCardSelect").value; if (!id) return;
+    const idx = meta.favorites.indexOf(id);
+    if (idx >= 0) meta.favorites.splice(idx, 1); else meta.favorites.push(id);
+    saveMeta(); syncModalButtons(); renderInfo(true);
+  };
+  document.getElementById("jumpFavsFilterBtn").onclick = () => { albumFilter = albumFilter === "favs" ? "all" : "favs"; renderInfo(true); };
 
-  const breakdownHtml = RARITY_ORDER.map(r => {
-    const pool = CARDS.filter(c => c.rarity === r);
-    if (!pool.length) return "";
-    const got = pool.filter(c => album[c.id]).length;
-    return `<span class="rb-pill"><span class="badge b-${r}">${r}</span>${got}/${pool.length}</span>`;
-  }).join("");
-
-  const lastSet = new Set(meta.lastIds);
   const albumEl = document.getElementById("album");
   const activeElId = document.activeElement && document.activeElement.id;
   const selStart = activeElId === "albumSearchInput" ? document.activeElement.selectionStart : null;
-
   albumEl.innerHTML = `
-    <div class="album-head">
-      <strong>Tu álbum (${owned}/${CARDS.length})</strong>
-      <span>${pct}% · ${totalCopies} cartas (${totalDupes} repetidas)</span>
-    </div>
-    <div class="progress-wrap">
-      <div class="progress-fill" style="width:${pct}%"></div>
-    </div>
-    <div class="rarity-breakdown">${breakdownHtml}</div>
+    <div class="album-head"><strong>Tu álbum (${owned}/${CARDS.length})</strong><span>${pct}% · ${totalCopies} cartas (${totalDupes} repetidas)</span></div>
+    <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="rarity-breakdown">${RARITY_ORDER.map(r => { const pool = CARDS.filter(c => c.rarity === r); return pool.length ? `<span class="rb-pill"><span class="badge b-${r}">${r}</span>${pool.filter(c => album[c.id]).length}/${pool.length}</span>` : ""; }).join("")}</div>
     <div class="album-tools">
       <input type="search" id="albumSearchInput" class="album-search" placeholder="Buscar carta o rareza..." value="${albumSearch.replace(/"/g, "&quot;")}">
-      <select id="albumSortSelect" class="album-sort" aria-label="Ordenar álbum">
+      <select id="albumSortSelect" class="album-sort">
         <option value="default" ${albumSort === "default" ? "selected" : ""}>Orden: Defecto</option>
         <option value="rarity" ${albumSort === "rarity" ? "selected" : ""}>Orden: Rareza alta</option>
         <option value="dupes" ${albumSort === "dupes" ? "selected" : ""}>Orden: Más repetidas</option>
@@ -1755,352 +1516,158 @@ function renderInfo(forceRebuild = false) {
       <button type="button" class="filter-btn ${albumFilter === "dupes" ? "active" : ""}" data-filter="dupes">Repetidas (${totalDupes})</button>
       <button type="button" class="filter-btn ${albumFilter === "favs" ? "active" : ""}" data-filter="favs">★ Favoritas (${meta.favorites.length})</button>
       <button type="button" class="filter-btn ${albumFilter === "high" ? "active" : ""}" data-filter="high">USR / cardone</button>
-      <button type="button" class="filter-btn ${hideDupes ? "active" : ""}" id="toggleHideDupesBtn">${hideDupes ? "Repetidas ocultas" : "Ocultar repetidas"}</button>
-      <button type="button" class="filter-btn ${albumCompact ? "active" : ""}" id="toggleCompactBtn">${albumCompact ? "Sin nombres (grandes)" : "Con nombres"}</button>
+      <button type="button" class="filter-btn ${albumCompact ? "active" : ""}" id="toggleCompactBtn">${albumCompact ? "Sin nombres" : "Con nombres"}</button>
     </div>
-    <div class="rarity-jumps">
-      ${RARITY_ORDER.map(r => `<button type="button" class="jump-btn ${albumRarityFilter === r ? "active" : ""}" data-rarity="${r}">${r}</button>`).join("")}
-    </div>
-    <div class="album-grid ${albumCompact ? "compact" : ""}" id="albumGrid"></div>
-  `;
+    <div class="rarity-jumps">${RARITY_ORDER.map(r => `<button type="button" class="jump-btn ${albumRarityFilter === r ? "active" : ""}" data-rarity="${r}">${r}</button>`).join("")}</div>
+    <div class="album-grid ${albumCompact ? "compact" : ""}" id="albumGrid"></div>`;
 
   const searchInput = document.getElementById("albumSearchInput");
-  if (searchInput) {
-    searchInput.oninput = e => {
-      albumSearch = e.target.value;
-      renderInfo(true);
-    };
-    if (activeElId === "albumSearchInput") {
-      searchInput.focus();
-      if (typeof selStart === "number") searchInput.setSelectionRange(selStart, selStart);
-    }
-  }
+  searchInput.oninput = e => { albumSearch = e.target.value; renderInfo(true); };
+  if (activeElId === "albumSearchInput") { searchInput.focus(); if (typeof selStart === "number") searchInput.setSelectionRange(selStart, selStart); }
+  document.getElementById("albumSortSelect").onchange = e => { albumSort = e.target.value; renderInfo(true); };
+  albumEl.querySelectorAll(".filter-btn[data-filter]").forEach(btn => { btn.onclick = () => { albumFilter = btn.dataset.filter; renderInfo(true); }; });
+  albumEl.querySelectorAll(".jump-btn").forEach(btn => { btn.onclick = () => { albumRarityFilter = albumRarityFilter === btn.dataset.rarity ? "" : btn.dataset.rarity; renderInfo(true); }; });
+  document.getElementById("toggleCompactBtn").onclick = () => { albumCompact = !albumCompact; renderInfo(true); };
 
-  const sortSelect = document.getElementById("albumSortSelect");
-  if (sortSelect) {
-    sortSelect.onchange = e => {
-      albumSort = e.target.value;
-      renderInfo(true);
-    };
-  }
-
-  albumEl.querySelectorAll(".filter-btn[data-filter]").forEach(btn => {
-    btn.onclick = () => {
-      albumFilter = btn.dataset.filter;
-      if (albumFilter === "dupes") hideDupes = false;
-      renderInfo(true);
-    };
-  });
-  albumEl.querySelectorAll(".jump-btn").forEach(btn => {
-    btn.onclick = () => {
-      const r = btn.dataset.rarity;
-      albumRarityFilter = albumRarityFilter === r ? "" : r;
-      renderInfo(true);
-    };
-  });
-  const hideDupesBtn = document.getElementById("toggleHideDupesBtn");
-  if (hideDupesBtn) {
-    hideDupesBtn.onclick = () => {
-      hideDupes = !hideDupes;
-      if (hideDupes && albumFilter === "dupes") albumFilter = "all";
-      renderInfo(true);
-    };
-  }
-
-  const compactBtn = document.getElementById("toggleCompactBtn");
-  if (compactBtn) {
-    compactBtn.onclick = () => {
-      albumCompact = !albumCompact;
-      renderInfo(true);
-    };
-  }
-
-  const clearBtn = document.getElementById("clearFiltersBtn");
-  if (clearBtn) {
-    clearBtn.onclick = () => {
-      albumFilter = "all";
-      albumRarityFilter = "";
-      albumSearch = "";
-      hideDupes = false;
-      renderInfo(true);
-    };
-  }
   const grid = document.getElementById("albumGrid");
   const filtered = sortCardsList(CARDS.filter(c => matchesFilter(c, album[c.id] || 0)));
-
-  if (!filtered.length) {
-    grid.insertAdjacentHTML("beforebegin", `<div class="empty-filter">No hay cartas con este filtro o búsqueda. <button type="button" class="filter-btn" id="clearFiltersBtn">Limpiar filtros</button></div>`);
-  }
-
-  const sequentialMode = liteActive;
-  const queueItems = [];
-  queueToken++;
-
-  /* Primero encolar las desbloqueadas y luego las bloqueadas para priorizar las cartas visibles */
-  const orderedForLoad = [
-    ...filtered.filter(c => (album[c.id] || 0) > 0),
-    ...filtered.filter(c => !(album[c.id] || 0))
-  ];
-  const nodeByCardId = new Map();
-
   for (const c of filtered) {
     const count = album[c.id] || 0;
     const unlocked = count > 0;
     const holoClass = getRarityEffectClass(c.rarity, unlocked);
-    const isLast = unlocked && lastSet.has(c.id);
     const isFav = meta.favorites.includes(c.id);
-    const isMax = count >= MAX_COPY_THRESHOLD;
-    const src = getImgPath(c);
-
     const item = document.createElement("div");
-    item.className = "a-card "
-      + (unlocked ? "r-" + c.rarity + (holoClass ? " " + holoClass : "") + (isLast ? " last-pull" : "") + (isFav ? " is-fav" : "") : "locked");
-
+    item.className = "a-card " + (unlocked ? `r-${c.rarity} ${holoClass} ${isFav ? "is-fav" : ""}` : "locked");
     const img = document.createElement("img");
-    img.alt = unlocked ? c.name : "Bloqueada";
-    img.decoding = "async";
-
-    if (sequentialMode && !loadedSrcCache.has(src)) {
-      item.classList.add("img-pending");
-      nodeByCardId.set(c.id, { img, src, cardEl: item, card: c });
-    } else {
-      img.loading = "lazy";
-      img.src = src;
-      img.classList.add("loaded");
-      img.onload = () => loadedSrcCache.add(src);
-      img.onerror = () => handleImgFallback(img, c);
-    }
-
-    const frame = document.createElement("div");
-    frame.className = `card-frame frame-${c.rarity}`;
-    frame.appendChild(img);
-    item.appendChild(frame);
-    if (isFav) {
-      item.insertAdjacentHTML("beforeend", `<span class="fav-star" title="Favorita">★</span>`);
-    }
-    item.insertAdjacentHTML("beforeend", `
-      <div class="a-top">
-        <span class="badge b-${c.rarity}">${c.rarity}</span>
-        <span class="a-count">${unlocked ? `x${count}${isMax ? " MAX" : ""}` : "🔒"}</span>
-      </div>
-      <div class="a-name">${unlocked ? c.name : "???"}</div>
-    `);
-
-    if (unlocked) {
-      item.onclick = () => openCardModal(c, count);
-    }
+    img.loading = "lazy"; img.decoding = "async"; img.alt = unlocked ? c.name : "Bloqueada"; img.src = getImgPath(c);
+    img.onerror = () => handleImgFallback(img, c);
+    const frame = document.createElement("div"); frame.className = `card-frame frame-${c.rarity}`; frame.appendChild(img); item.appendChild(frame);
+    if (isFav) item.insertAdjacentHTML("beforeend", `<span class="fav-star">★</span>`);
+    item.insertAdjacentHTML("beforeend", `<div class="a-top"><span class="badge b-${c.rarity}">${c.rarity}</span><span class="a-count">${unlocked ? `x${count}` : "🔒"}</span></div><div class="a-name">${unlocked ? c.name : "???"}</div>`);
+    if (unlocked) item.onclick = () => openCardModal(c, count);
     grid.appendChild(item);
-  }
-
-  if (sequentialMode) {
-    for (const c of orderedForLoad) {
-      const entry = nodeByCardId.get(c.id);
-      if (entry) queueItems.push(entry);
-    }
-    if (queueItems.length > 0) {
-      loadImagesSequentially(queueItems, queueToken);
-    }
   }
 
   const active = getActiveRarities();
   const total = active.reduce((s, r) => s + RARITY_WEIGHTS[r], 0);
-  const ratesTxt = active
-    .map(r => `${r}: ${((RARITY_WEIGHTS[r] / total) * 100).toFixed(1)}%`)
-    .join(" · ");
-  document.getElementById("rates").innerHTML = `<strong>Probabilidades por carpeta:</strong> ${ratesTxt}`;
+  document.getElementById("rates").innerHTML = `<strong>Probabilidades:</strong> ` + active.map(r => `${r}: ${((RARITY_WEIGHTS[r] / total) * 100).toFixed(1)}%`).join(" · ");
 }
 
-function copyTextHelper(text, okMsg, fallbackLabel) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => {
-      showToast(okMsg);
-    }).catch(() => prompt(fallbackLabel, text));
-  } else {
-    prompt(fallbackLabel, text);
-  }
+function copyTextHelper(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => prompt("Copiar:", text));
+  else prompt("Copiar:", text);
 }
 
 document.getElementById("btnShareStreak").onclick = () => {
   const owned = CARDS.filter(c => album[c.id]).length;
-  const last = meta.history[0];
-  const lastTxt = last ? `${last.rarity} ${last.name}` : "Ninguna";
-  const summary = `✨ Gachapon de la Galaxia de lighteli · Álbum: ${owned}/${CARDS.length} · Última: ${lastTxt} · Sin UR+: ${meta.pity}`;
-  copyTextHelper(summary, "¡Resumen copiado para Discord!", "Copia tu resumen:");
+  copyTextHelper(`✨ Gachapon Galaxia lighteli · ${owned}/${CARDS.length} · Racha: ${meta.daily.loginStreak}d`, "¡Resumen copiado!");
 };
-
 document.getElementById("btnShareAlbum").onclick = () => {
   const owned = CARDS.filter(c => album[c.id]).length;
-  const pct = Math.round((owned / CARDS.length) * 100);
-  const totalCopies = CARDS.reduce((sum, c) => sum + (album[c.id] || 0), 0);
-  const totalDupes = Math.max(0, totalCopies - owned);
-  const lines = RARITY_ORDER.map(r => {
-    const pool = CARDS.filter(c => c.rarity === r);
-    if (!pool.length) return null;
-    const got = pool.filter(c => album[c.id]).length;
-    return `• ${r}: ${got}/${pool.length}`;
-  }).filter(Boolean).join("\\n");
-  const fullSummary = `🌌 Colección en Gachapon de la Galaxia de lighteli
-Progreso: ${owned}/${CARDS.length} (${pct}%) · Repetidas: ${totalDupes}
-${lines}`;
-  copyTextHelper(fullSummary, "¡Colección copiada para Discord!", "Copia tu colección:");
+  copyTextHelper(`🌌 Colección lighteli: ${owned}/${CARDS.length} · Polvo: ${meta.dust}✨`, "¡Colección copiada!");
+};
+document.getElementById("btnExport").onclick = () => {
+  copyTextHelper(btoa(unescape(encodeURIComponent(JSON.stringify({ album, meta })))), "¡Respaldo copiado!");
 };
 
-document.getElementById("btnExport").onclick = () => {
-  const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ album, meta }))));
-  copyTextHelper(payload, "¡Código de respaldo copiado!", "Copia este código de respaldo:");
+document.getElementById("btnGenProfileCard").onclick = async () => {
+  const owned = CARDS.filter(c => album[c.id]).length;
+  const pct = Math.round((owned / CARDS.length) * 100);
+  const rankTxt = (document.getElementById("rankTitle") || {}).textContent || "Rango: Viajera Estelar";
+  const c = document.createElement("canvas"); c.width = 900; c.height = 460;
+  const ctx = c.getContext("2d");
+  const grad = ctx.createLinearGradient(0, 0, 900, 460);
+  grad.addColorStop(0, "#240b18"); grad.addColorStop(0.55, "#140910"); grad.addColorStop(1, "#3b0764");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 900, 460);
+  ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.strokeRect(12, 12, 876, 436);
+  ctx.fillStyle = "#fde047"; ctx.font = "900 30px system-ui, sans-serif"; ctx.fillText("GACHAPON DE LA GALAXIA · LIGHTELI", 36, 68);
+  ctx.fillStyle = "#fda4af"; ctx.font = "700 18px system-ui, sans-serif";
+  ctx.fillText(`${rankTxt} · Álbum: ${owned}/${CARDS.length} (${pct}%) · Polvo: ${meta.dust}✨ · Racha: ${meta.daily.loginStreak}d`, 36, 106);
+  for (let i = 0; i < 3; i++) {
+    const x = 36 + i * 175, y = 136;
+    ctx.fillStyle = "#1a0e14"; ctx.fillRect(x, y, 155, 215); ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 2; ctx.strokeRect(x, y, 155, 215);
+    const card = meta.showcase[i] ? CARDS.find(x => x.id === meta.showcase[i]) : null;
+    if (card) {
+      try {
+        const img = new Image(); img.crossOrigin = "anonymous";
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = getImgPath(card); });
+        ctx.drawImage(img, x + 4, y + 4, 147, 207);
+      } catch (_) {}
+      ctx.fillStyle = "#fff"; ctx.font = "700 14px system-ui, sans-serif"; ctx.fillText(`${card.rarity} · ${card.name}`, x, y + 236);
+    } else {
+      ctx.fillStyle = "#9ca3af"; ctx.font = "600 14px system-ui, sans-serif"; ctx.fillText(`Vitrina #${i + 1}`, x + 44, y + 114);
+    }
+  }
+  ctx.fillStyle = "#e5d3da"; ctx.font = "700 16px system-ui, sans-serif";
+  ctx.fillText(`Siluetas resueltas: ${meta.triviaSolvedIds.length}/${CARDS.length}`, 580, 180);
+  ctx.fillText(`Tiradas bonus: +${meta.bonusPulls} 🎟️`, 580, 220);
+  ctx.fillText(`Pity UR+: ${meta.pity}/${PITY_GOAL}`, 580, 260);
+  ctx.fillText(`Favoritas: ${meta.favorites.length} ★`, 580, 300);
+  const url = c.toDataURL("image/png");
+  document.getElementById("profileCardImg").src = url;
+  document.getElementById("profileCardDownload").href = url;
+  document.getElementById("profileCardPreview").classList.add("show");
+  showToast("🖼 Tarjeta de perfil PNG generada.");
 };
+document.getElementById("btnCloseProfileCard").onclick = () => document.getElementById("profileCardPreview").classList.remove("show");
 
 document.getElementById("modalFavBtn").onclick = () => {
   if (!currentModalCard) return;
-  const id = currentModalCard.id;
-  const idx = meta.favorites.indexOf(id);
-  if (idx >= 0) {
-    meta.favorites.splice(idx, 1);
-    showToast("Quitada de favoritas.");
-  } else {
-    meta.favorites.push(id);
-    showToast("Marcada como favorita ★");
-  }
-  saveMeta();
-  syncModalFavBtn();
-  renderInfo(true);
+  const id = currentModalCard.id; const idx = meta.favorites.indexOf(id);
+  if (idx >= 0) meta.favorites.splice(idx, 1); else meta.favorites.push(id);
+  saveMeta(); syncModalButtons(); renderInfo(true);
 };
-
-async function downloadCardImage(card) {
-  const modalImg = document.getElementById("modalImg");
-  const src = (modalImg && modalImg.currentSrc) || getImgPath(card);
-  const extMatch = src.match(/\.(png|webp|jpe?g)(?:\?.*)?$/i);
-  const ext = extMatch ? extMatch[1].toLowerCase() : "png";
-  const safeName = `${card.rarity}_${card.name}`.replace(/[^a-zA-Z0-9_-]+/g, "_") + "." + ext;
-
-  const triggerLink = (href) => {
-    const a = document.createElement("a");
-    a.href = href;
-    a.download = safeName;
-    a.target = "_blank";
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  };
-
-  if (location.protocol === "file:") {
-    triggerLink(src);
-    showToast("Abriendo imagen para guardar (mantén pulsado si no descarga).");
-    return;
-  }
-
-  try {
-    const res = await fetch(src);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    triggerLink(url);
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    showToast("Descargando " + safeName);
-  } catch (_) {
-    triggerLink(src);
-    showToast("Abriendo imagen para guardar.");
-  }
-}
-
-document.getElementById("modalDownloadBtn").onclick = () => {
+document.getElementById("modalPinBtn").onclick = () => {
   if (!currentModalCard) return;
-  downloadCardImage(currentModalCard);
+  const id = currentModalCard.id; const idx = meta.showcase.indexOf(id);
+  if (idx >= 0) meta.showcase.splice(idx, 1); else { if (meta.showcase.length >= 3) meta.showcase.shift(); meta.showcase.push(id); }
+  saveMeta(); syncModalButtons(); renderInfo(true);
+};
+document.getElementById("modalDownloadBtn").onclick = async () => {
+  if (!currentModalCard) return;
+  const src = getImgPath(currentModalCard);
+  const a = document.createElement("a"); a.href = src; a.download = `${currentModalCard.rarity}_${currentModalCard.name}.png`; a.click();
 };
 
 document.getElementById("btnToggleImport").onclick = () => {
   const area = document.getElementById("importArea");
   area.style.display = area.style.display === "none" ? "block" : "none";
 };
-
 document.getElementById("btnConfirmImport").onclick = () => {
   const raw = document.getElementById("backupInput").value.trim();
   if (!raw) return;
   try {
     const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-    if (!parsed || typeof parsed.album !== "object") throw new Error("Formato inválido");
     const validIds = new Set(CARDS.map(c => c.id));
     const cleanAlbum = {};
-    for (const [id, cnt] of Object.entries(parsed.album)) {
-      if (validIds.has(id) && typeof cnt === "number" && cnt > 0) {
-        cleanAlbum[id] = Math.floor(cnt);
-      }
-    }
+    for (const [id, cnt] of Object.entries(parsed.album || {})) if (validIds.has(id) && cnt > 0) cleanAlbum[id] = Math.floor(cnt);
     album = cleanAlbum;
-    if (parsed.meta && typeof parsed.meta.pity === "number") meta.pity = Math.max(0, Math.floor(parsed.meta.pity));
-    if (parsed.meta && Array.isArray(parsed.meta.history)) meta.history = parsed.meta.history.slice(0, 15);
-    if (parsed.meta && typeof parsed.meta.dupeStreak === "number") meta.dupeStreak = Math.max(0, Math.floor(parsed.meta.dupeStreak));
-    if (parsed.meta && Array.isArray(parsed.meta.favorites)) meta.favorites = parsed.meta.favorites.filter(id => validIds.has(id));
-    meta.lastIds = [];
-    localStorage.setItem(KEY, JSON.stringify(album));
-    saveMeta();
-    document.getElementById("backupInput").value = "";
+    if (parsed.meta) Object.assign(meta, parsed.meta);
+    localStorage.setItem(KEY, JSON.stringify(album)); saveMeta();
     document.getElementById("importArea").style.display = "none";
-    renderInfo(true);
-    showToast("¡Álbum restaurado con éxito!");
-  } catch (e) {
-    showToast("El código de respaldo no es válido o está incompleto.");
-  }
+    renderInfo(true); showToast("¡Álbum restaurado!");
+  } catch (_) { showToast("Código inválido."); }
 };
 
-const toggleFastBtn = document.getElementById("toggleFast");
-toggleFastBtn.onclick = () => {
-  fastPull = !fastPull;
-  localStorage.setItem(FAST_KEY, fastPull ? "1" : "0");
-  applyFastButton();
-};
-
-const toggleBgBtn = document.getElementById("toggleBg");
-toggleBgBtn.onclick = () => {
-  bgEnabled = !bgEnabled;
-  localStorage.setItem(BG_KEY, bgEnabled ? "1" : "0");
-  applyBgState();
-};
-
-const toggleSfxBtn = document.getElementById("toggleSfx");
-toggleSfxBtn.onclick = () => {
-  sfxEnabled = !sfxEnabled;
-  localStorage.setItem(SFX_KEY, sfxEnabled ? "1" : "0");
-  applySfxState();
-  if (sfxEnabled) playStarSparkle(1.18);
-};
-
-const toggleLiteBtn = document.getElementById("toggleLite");
-toggleLiteBtn.onclick = () => {
-  liteActive = !liteActive;
-  localStorage.setItem(LITE_KEY, liteActive ? "1" : "0");
-  applyLiteClass();
-  renderInfo(true);
-};
+document.getElementById("toggleFast").onclick = () => { fastPull = !fastPull; localStorage.setItem(FAST_KEY, fastPull ? "1" : "0"); applyFastButton(); };
+document.getElementById("toggleBg").onclick = () => { bgEnabled = !bgEnabled; localStorage.setItem(BG_KEY, bgEnabled ? "1" : "0"); applyBgState(); };
+document.getElementById("toggleSfx").onclick = () => { sfxEnabled = !sfxEnabled; localStorage.setItem(SFX_KEY, sfxEnabled ? "1" : "0"); applySfxState(); if (sfxEnabled) playStarSparkle(1.18); };
+document.getElementById("toggleLite").onclick = () => { liteActive = !liteActive; localStorage.setItem(LITE_KEY, liteActive ? "1" : "0"); applyLiteClass(); renderInfo(true); };
 
 document.getElementById("pull1").onclick = () => draw(1);
 document.getElementById("pull2").onclick = () => draw(2);
+document.getElementById("pull10").onclick = () => draw(10);
+document.getElementById("pullPity").onclick = () => { if (meta.pity >= PITY_GOAL) draw(1, true); };
 document.getElementById("reset").onclick = () => {
-  if (isDrawing) return;
-  if (confirm("¿Borrar tu álbum guardado y tu historial?")) {
-    album = {};
-    meta = { pity: 0, dupeStreak: 0, favorites: [], history: [], lastIds: [] };
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(META_KEY);
-    document.getElementById("stage").innerHTML = "";
-    renderInfo(true);
-    showToast("Álbum e historial reiniciados.");
-  }
+  if (isDrawing || !confirm("¿Borrar tu álbum guardado, polvo, misiones e historial?")) return;
+  album = {}; meta = {}; initMetaDefaults();
+  localStorage.removeItem(KEY); localStorage.removeItem(META_KEY);
+  document.getElementById("stage").innerHTML = "";
+  document.getElementById("multiSummary").classList.remove("show");
+  renderInfo(true); showToast("Reiniciado.");
 };
 
-window.addEventListener("error", (ev) => {
-  showToast("Aviso de script: " + (ev.message || "error"));
-});
-try {
-  applyLiteClass();
-  applyFastButton();
-  applyBgState();
-  applySfxState();
-  renderInfo(true);
-} catch (err) {
-  showToast("Error al iniciar el álbum: " + err.message);
-}
+applyLiteClass(); applyFastButton(); applyBgState(); applySfxState(); renderInfo(true);
 setInterval(updateTimerTexts, 1000);
 </script>
 </html>
