@@ -12,6 +12,18 @@
     --card:#1f1419;
     --txt:#f6f1f3;
     --muted:#b8a3ab;
+    --bg-layer:
+      radial-gradient(circle at 18% 12%, rgba(225,29,72,.38), transparent 46%),
+      radial-gradient(circle at 84% 20%, rgba(245,158,11,.18), transparent 44%),
+      radial-gradient(circle at 52% 88%, rgba(136,19,55,.52), transparent 56%),
+      linear-gradient(160deg, #1d0b13 0%, #12090d 55%, #1a0b12 100%);
+    --frame-color:#ff2e63;
+    --frame-glow:rgba(255,46,99,.75);
+    --title-grad:linear-gradient(90deg, #ff4d79, #facc15, #e879f9, #fb7185, #ff4d79);
+    --title-sub:#fda4af;
+    --accent:#e11d48;
+    --accent-border:rgba(251,113,133,.32);
+    --surface:rgba(31,20,25,.94);
   }
   html, body {
     min-height:100dvh;
@@ -35,11 +47,7 @@
     inset:-14%;
     z-index:0;
     pointer-events:none;
-    background:
-      radial-gradient(circle at 18% 12%, rgba(225,29,72,.38), transparent 46%),
-      radial-gradient(circle at 84% 20%, rgba(245,158,11,.18), transparent 44%),
-      radial-gradient(circle at 52% 88%, rgba(136,19,55,.52), transparent 56%),
-      linear-gradient(160deg, #1d0b13 0%, #12090d 55%, #1a0b12 100%);
+    background:var(--bg-layer);
     animation:redBgDrift 22s ease-in-out infinite alternate;
     transform:translate3d(0,0,0) scale(1.04);
     transition:opacity .25s ease, filter .35s ease;
@@ -59,15 +67,15 @@
     100% { transform:translate3d(2.4%, -1.8%, 0) scale(1.06); }
   }
 
-  /* Marco neón rojo fino por CSS */
+  /* Marco neón fino por CSS */
   .neon-frame {
     position:fixed;
     inset:6px;
-    border:2px solid #ff2e63;
+    border:2px solid var(--frame-color);
     border-radius:16px;
     box-shadow:
-      0 0 12px rgba(255,46,99,.75),
-      inset 0 0 14px rgba(255,46,99,.45);
+      0 0 12px var(--frame-glow),
+      inset 0 0 14px var(--frame-glow);
     pointer-events:none;
     z-index:40;
     transition:opacity .25s ease;
@@ -112,20 +120,20 @@
     letter-spacing:.4px;
     line-height:1.35;
     overflow-wrap:anywhere;
-    background:linear-gradient(90deg, #ff4d79, #facc15, #e879f9, #fb7185, #ff4d79);
+    background:var(--title-grad);
     background-size:260% 100%;
     -webkit-background-clip:text;
     background-clip:text;
     color:transparent;
     animation:galaxyFlow 6s linear infinite;
-    filter:drop-shadow(0 0 10px rgba(255,46,99,.42));
+    filter:drop-shadow(0 0 10px var(--frame-glow));
   }
   .title-sub {
     margin-top:4px;
     font-size:10px;
     letter-spacing:1.8px;
     text-transform:uppercase;
-    color:#fda4af;
+    color:var(--title-sub);
     opacity:.9;
     font-weight:700;
     display:flex;
@@ -137,6 +145,51 @@
   @keyframes galaxyFlow {
     0%   { background-position:0% 50%; }
     100% { background-position:260% 50%; }
+  }
+
+  /* Selector de temas combinados */
+  .theme-bar {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+    padding:9px 12px;
+    border-radius:12px;
+    background:rgba(24,13,20,.88);
+    border:1px solid var(--accent-border);
+  }
+  .theme-label {
+    font-size:12px;
+    font-weight:700;
+    color:var(--title-sub);
+    margin-right:2px;
+  }
+  .theme-chip {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:6px 11px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    background:rgba(16,9,14,.72);
+    color:var(--txt);
+    border:1.5px solid rgba(255,255,255,.16);
+    cursor:pointer;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .theme-chip:hover { transform:translateY(-1px); }
+  .theme-chip.active {
+    border-color:#fde047;
+    box-shadow:0 0 14px var(--frame-glow);
+  }
+  .theme-swatch {
+    width:16px;
+    height:16px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.45);
+    flex-shrink:0;
   }
 
   .note { font-size:12px; color:var(--muted); background:rgba(28,16,22,.88); border:1px solid rgba(244,63,94,.18); padding:10px 12px; border-radius:10px; margin-bottom:14px; line-height:1.4; }
@@ -184,7 +237,7 @@
   .dust-tag { font-size:11px; font-weight:800; color:#fef08a; background:rgba(234,179,8,.16); border:1px solid rgba(250,204,21,.45); padding:3px 9px; border-radius:999px; }
   .login-tag { font-size:11px; font-weight:700; color:#a7f3d0; background:rgba(16,185,129,.15); border:1px solid rgba(52,211,153,.35); padding:3px 8px; border-radius:999px; }
 
-  /* 1. Multi-tirada, flash por rareza, shake y parallax */
+  /* Multi-tirada, flash por rareza, shake y parallax */
   .multi-toolbar {
     display:none;
     align-items:center;
@@ -262,13 +315,93 @@
     75%     { transform:translate(-4px,-2px) rotate(-2.5deg) scale(1.03); }
   }
 
-  .r-N        { border-color:#7d8597; }
-  .r-R        { border-color:#38bdf8; }
-  .r-SR       { border-color:#f59e0b; box-shadow:0 0 10px rgba(245,158,11,.22); }
-  .r-SSR      { border-color:#f43f5e; box-shadow:0 0 12px rgba(244,63,94,.28); }
-  .r-UR       { border-color:#c084fc; box-shadow:0 0 14px rgba(192,132,252,.35); }
-  .r-USR      { border-color:#ff2e63; box-shadow:0 0 16px rgba(255,46,99,.42); }
-  .r-cardone  { border-color:#facc15; box-shadow:0 0 18px rgba(250,204,21,.52); }
+  .r-N        { --neon-c:#94a3b8; --neon-c2:#e2e8f0; --neon-glow:rgba(148,163,184,.55); border-color:#94a3b8; }
+  .r-R        { --neon-c:#38bdf8; --neon-c2:#bae6fd; --neon-glow:rgba(56,189,248,.78); border-color:#38bdf8; }
+  .r-SR       { --neon-c:#f59e0b; --neon-c2:#fde68a; --neon-glow:rgba(245,158,11,.85); border-color:#f59e0b; box-shadow:0 0 12px rgba(245,158,11,.35); }
+  .r-SSR      { --neon-c:#fb7185; --neon-c2:#fecdd3; --neon-glow:rgba(244,63,94,.92); border-color:#f43f5e; box-shadow:0 0 14px rgba(244,63,94,.42); }
+  .r-UR       { --neon-c:#c084fc; --neon-c2:#f3e8ff; --neon-glow:rgba(192,132,252,.95); border-color:#c084fc; box-shadow:0 0 16px rgba(192,132,252,.48); }
+  .r-USR      { --neon-c:#ff2e63; --neon-c2:#ff9ebb; --neon-glow:rgba(255,46,99,1); border-color:#ff2e63; box-shadow:0 0 18px rgba(255,46,99,.58); }
+  .r-cardone  { --neon-c:#facc15; --neon-c2:#fef9c3; --neon-glow:rgba(250,204,21,1); border-color:#facc15; box-shadow:0 0 22px rgba(250,204,21,.72); }
+
+  /* Brillo neón parpadeante en las orillas al sacar carta */
+  .slot.neon-pull {
+    border-width:2.5px;
+    border-color:var(--neon-c, #fb7185);
+    animation:neonEdgeBlink var(--blink-speed, .85s) ease-in-out infinite alternate;
+  }
+  .slot.neon-pull .card-frame::before {
+    border-width:3px;
+    border-color:var(--neon-c2, #fff);
+    animation:frameEdgePulse var(--blink-speed, .85s) ease-in-out infinite alternate;
+  }
+  .slot.neon-pull::before {
+    content:"";
+    position:absolute;
+    inset:-3px;
+    border-radius:14px;
+    padding:2px;
+    background:conic-gradient(from var(--neon-angle, 0deg), transparent 0%, var(--neon-c) 18%, #ffffff 25%, var(--neon-c2) 32%, transparent 50%, var(--neon-c) 68%, #ffffff 75%, transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    pointer-events:none;
+    z-index:4;
+    opacity:.95;
+    animation:neonBorderSpin 2.2s linear infinite;
+  }
+  @property --neon-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+  @keyframes neonBorderSpin {
+    0%   { --neon-angle: 0deg; }
+    100% { --neon-angle: 360deg; }
+  }
+  @keyframes neonEdgeBlink {
+    0% {
+      border-color: var(--neon-c);
+      box-shadow:
+        0 0 6px var(--neon-glow),
+        0 0 12px var(--neon-glow),
+        inset 0 0 6px var(--neon-glow);
+    }
+    55% {
+      border-color: #ffffff;
+      box-shadow:
+        0 0 12px #ffffff,
+        0 0 24px var(--neon-glow),
+        0 0 38px var(--neon-glow),
+        inset 0 0 14px var(--neon-glow);
+    }
+    100% {
+      border-color: var(--neon-c2);
+      box-shadow:
+        0 0 16px #ffffff,
+        0 0 32px var(--neon-glow),
+        0 0 52px var(--neon-glow),
+        inset 0 0 18px var(--neon-glow);
+    }
+  }
+  @keyframes frameEdgePulse {
+    0% {
+      border-color: var(--neon-c);
+      box-shadow: inset 0 0 8px var(--neon-glow), 0 0 6px var(--neon-glow);
+    }
+    100% {
+      border-color: #ffffff;
+      box-shadow: inset 0 0 18px #ffffff, inset 0 0 26px var(--neon-glow), 0 0 16px var(--neon-glow);
+    }
+  }
+  .slot.neon-pull.r-N       { --blink-speed: 1.35s; }
+  .slot.neon-pull.r-R       { --blink-speed: 1.05s; }
+  .slot.neon-pull.r-SR      { --blink-speed: .82s; }
+  .slot.neon-pull.r-SSR     { --blink-speed: .66s; }
+  .slot.neon-pull.r-UR      { --blink-speed: .52s; }
+  .slot.neon-pull.r-USR     { --blink-speed: .40s; }
+  .slot.neon-pull.r-cardone { --blink-speed: .32s; }
+  body.ios-lite .slot.neon-pull::before { display:none !important; animation:none !important; }
+  body.ios-lite .slot.neon-pull { animation-duration:1.4s !important; }
 
   .celebrate-burst { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:5; }
   .celebrate-burst span { position:absolute; left:50%; top:42%; width:7px; height:7px; border-radius:2px; background:var(--c, #facc15); box-shadow:0 0 6px var(--c, #facc15); animation:confettiPop 1.05s cubic-bezier(.16,.84,.36,1) forwards; }
@@ -313,8 +446,7 @@
   }
   body.ios-lite .shimmer-soft::after { animation:none !important; display:none !important; }
 
-  .r-cardone { animation:cardoneAura 2.4s ease-in-out infinite; }
-  .modal-box.r-cardone { border-color:#fde047; animation:cardoneAura 2.4s ease-in-out infinite, modalGoldPulse 1.8s ease-in-out infinite; }
+  .r-cardone:not(.modal-box) { animation:cardoneAura 2.4s ease-in-out infinite; }
   @keyframes cardoneAura {
     0%, 100% { border-color:#facc15; box-shadow:0 0 14px rgba(250,204,21,.48), 0 0 26px rgba(251,113,133,.22); }
     50%      { border-color:#fef9c3; box-shadow:0 0 22px rgba(254,240,138,.92), 0 0 38px rgba(245,158,11,.45); }
@@ -335,8 +467,8 @@
   .b-SSR { background:#881337; color:#fda4af; } .b-UR { background:#4c1d95; color:#e9d5ff; } .b-USR { background:#831843; color:#ff8fab; }
   .b-cardone { background:#713f12; color:#fde047; border:1px solid #facc15; }
 
-  @keyframes popFlash { 0% { filter:brightness(1.85); } 100% { filter:brightness(1); } }
-  .slot.r-SR.show, .slot.r-SSR.show, .slot.r-UR.show, .slot.r-USR.show, .slot.r-cardone.show { animation:popFlash .32s ease-out; }
+  @keyframes popFlash { 0% { filter:brightness(1.95); } 100% { filter:brightness(1); } }
+  .slot.r-SR.show:not(.neon-pull), .slot.r-SSR.show:not(.neon-pull), .slot.r-UR.show:not(.neon-pull), .slot.r-USR.show:not(.neon-pull), .slot.r-cardone.show:not(.neon-pull) { animation:popFlash .32s ease-out; }
   .meta { position:relative; z-index:3; font-size:12px; margin-top:6px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
   .meta-left { display:flex; align-items:center; gap:5px; min-width:0; }
   .meta span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -365,22 +497,125 @@
   .set-mini { width:28px; height:37px; border-radius:4px; object-fit:cover; border:1px solid #592d3e; }
   .set-mini.locked { filter:grayscale(1) brightness(.32); }
 
-  /* 2. Silueta progresiva */
-  .trivia-wrap { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px; }
-  .trivia-sil {
-    width:86px; height:114px; border-radius:8px; object-fit:cover; border:2px solid #f472b6;
-    background:#0d090b; filter:brightness(0) contrast(200%) drop-shadow(0 0 8px rgba(244,114,182,.75));
-    transition:filter .35s ease, transform .25s ease; flex-shrink:0; user-select:none; -webkit-user-drag:none;
+  /* Ruleta de la Galaxia + Insignias */
+  .wheel-layout {
+    display:flex;
+    gap:16px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-top:10px;
   }
-  .trivia-sil.revealed { filter:none; transform:scale(1.03); }
-  .trivia-sil.canvas-sil { filter:drop-shadow(0 0 8px rgba(244,114,182,.75)); }
-  .trivia-sil.canvas-sil.revealed { filter:none; }
-  .trivia-sil.diff-zoom { transform:scale(1.65); transform-origin:center 35%; }
-  .trivia-sil.diff-rot { transform:rotate(24deg) scale(1.12); }
-  .trivia-sil.revealed.diff-zoom, .trivia-sil.revealed.diff-rot { transform:none; }
-  .trivia-meta-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--muted); }
+  .wheel-stage {
+    position:relative;
+    width:248px;
+    height:248px;
+    margin:0 auto;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .wheel-pointer {
+    position:absolute;
+    top:-6px;
+    left:50%;
+    transform:translateX(-50%);
+    width:0;
+    height:0;
+    border-left:13px solid transparent;
+    border-right:13px solid transparent;
+    border-top:24px solid #fde047;
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(250,204,21,.8));
+    z-index:6;
+  }
+  .wheel-disk {
+    width:236px;
+    height:236px;
+    border-radius:50%;
+    border:4px solid #fde047;
+    box-shadow:0 0 24px rgba(225,29,72,.45), inset 0 0 16px rgba(0,0,0,.6);
+    position:relative;
+    transition:transform 4.2s cubic-bezier(.14,.85,.22,1);
+    will-change:transform;
+    overflow:hidden;
+  }
+  .wheel-hub-cap {
+    position:absolute;
+    width:54px;
+    height:54px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #fde047, #be123c 75%);
+    border:3px solid #fffbeb;
+    box-shadow:0 0 14px rgba(250,204,21,.7);
+    z-index:5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    pointer-events:none;
+  }
+  .wheel-panel {
+    flex:1 1 250px;
+    min-width:0;
+  }
+  .wheel-odds-list {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(145px, 1fr));
+    gap:6px;
+    margin-top:8px;
+  }
+  .wheel-odd-item {
+    background:#160c11;
+    border:1px solid #452431;
+    border-radius:8px;
+    padding:5px 8px;
+    font-size:11px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:5px;
+  }
+  .wheel-odd-dot {
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    flex-shrink:0;
+  }
+  .badges-shelf {
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid rgba(251,113,133,.2);
+  }
+  .comm-badge {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:700;
+    background:#160c11;
+    border:1px solid #4a2432;
+    color:#9c838d;
+    opacity:.62;
+  }
+  .comm-badge.unlocked {
+    opacity:1;
+    color:#fef9c3;
+    background:linear-gradient(135deg, rgba(136,19,55,.78), rgba(113,63,18,.78));
+    border-color:#facc15;
+    box-shadow:0 0 12px rgba(250,204,21,.24);
+  }
+  .active-badges-bar {
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:6px;
+  }
   .bonus-tag { font-size:11px; font-weight:800; color:#fde047; background:rgba(234,179,8,.16); border:1px solid rgba(250,204,21,.45); padding:3px 9px; border-radius:999px; }
-  .trivia-opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; flex:1 1 210px; }
 
   .showcase-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
   .showcase-slot { background:#160c11; border:1.5px dashed #5b2d3f; border-radius:10px; padding:6px; text-align:center; cursor:pointer; min-height:118px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
@@ -471,7 +706,7 @@
   .album-grid.compact .a-top, .album-grid.compact .a-name { display:none; }
   .album-grid.compact .a-card { padding:4px; border-radius:12px; }
 
-  /* 4. Modo Galería + PNG */
+  /* Modo Galería + PNG */
   .modal { position:fixed; inset:0; background:rgba(12,5,8,.84); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; perspective:900px; }
   .modal.open { display:flex; }
   .modal-box {
@@ -486,10 +721,22 @@
   .gallery-exit-hint { display:none; position:fixed; top:14px; right:16px; z-index:90; background:rgba(18,9,13,.92); border:1px solid #facc15; color:#fef08a; padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; }
   .gallery-exit-hint.show { display:block; }
 
-  .modal-box.r-UR { box-shadow:0 0 28px rgba(192,132,252,.55); }
-  .modal-box.r-USR { box-shadow:0 0 32px rgba(255,46,99,.68); }
-  .modal-box.r-cardone { box-shadow:0 0 36px rgba(250,204,21,.78); animation:modalGoldPulse 1.8s ease-in-out infinite; }
-  @keyframes modalGoldPulse { 0%, 100% { box-shadow:0 0 24px rgba(250,204,21,.55); } 50% { box-shadow:0 0 42px rgba(254,240,138,.9); } }
+  .modal-box.inspect-glow {
+    border-width:2px;
+    border-color:var(--neon-c, #6b3145);
+    animation:none !important;
+  }
+  .modal-box.inspect-glow.r-N { border-color:#94a3b8; box-shadow:0 0 10px rgba(148,163,184,.26), inset 0 0 8px rgba(148,163,184,.14); }
+  .modal-box.inspect-glow.r-R { border-color:#38bdf8; box-shadow:0 0 13px rgba(56,189,248,.34), inset 0 0 10px rgba(56,189,248,.18); }
+  .modal-box.inspect-glow.r-SR { border-color:#f59e0b; box-shadow:0 0 15px rgba(245,158,11,.38), inset 0 0 11px rgba(245,158,11,.20); }
+  .modal-box.inspect-glow.r-SSR { border-color:#fb7185; box-shadow:0 0 17px rgba(244,63,94,.42), inset 0 0 12px rgba(244,63,94,.22); }
+  .modal-box.inspect-glow.r-UR { border-color:#c084fc; box-shadow:0 0 19px rgba(192,132,252,.46), inset 0 0 13px rgba(192,132,252,.24); }
+  .modal-box.inspect-glow.r-USR { border-color:#ff2e63; box-shadow:0 0 21px rgba(255,46,99,.50), inset 0 0 14px rgba(255,46,99,.26); }
+  .modal-box.inspect-glow.r-cardone { border-color:#facc15; box-shadow:0 0 24px rgba(250,204,21,.56), inset 0 0 16px rgba(250,204,21,.28); }
+  .modal-box.inspect-glow img {
+    border:1.5px solid var(--neon-c, rgba(255,255,255,.25));
+    box-shadow:0 0 12px var(--neon-glow, rgba(255,255,255,.15));
+  }
   .modal-box img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; display:block; }
   .modal-title { position:relative; z-index:3; margin-top:10px; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
   .modal-lore { position:relative; z-index:3; margin-top:6px; font-size:12px; color:#d6bfc8; font-style:italic; line-height:1.35; }
@@ -517,6 +764,7 @@
     <span>Edición Pro · Álbum Comunitario</span>
     <span id="rankTitle">Rango: Viajera Estelar</span>
   </div>
+  <div id="activeBadgesHeader" class="active-badges-bar"></div>
 </div>
 
 <div class="note">
@@ -526,10 +774,14 @@
 <div id="masterBadge" class="master-badge"></div>
 <div id="lastCardBanner" class="last-card-banner"></div>
 
+<div class="theme-bar" id="themeBar" aria-label="Temas de fondo y letras">
+  <span class="theme-label">🎨 Estilo visual:</span>
+</div>
+
 <div class="bar">
   <button id="pull1">Tirar x1</button>
-  <button id="pull2" class="sec">Tirar x2</button>
-  <button id="pull10" class="gold">Tirar x10</button>
+  <button id="pull2" class="gold">Tirar x2</button>
+  <button id="pull5" class="gold">Tirar x5</button>
   <button id="pullPity" class="gold" style="display:none;">✨ Cofre UR+ Listo</button>
   <a class="btn tip" href="https://ko-fi.com/lighteli" target="_blank" rel="noopener">Apoyar al arte</a>
   <button id="toggleFast" class="sec">Rápido: OFF</button>
@@ -585,7 +837,7 @@
     <textarea id="backupInput" class="backup-input" rows="2" placeholder="Pega aquí tu código de respaldo..."></textarea>
     <button type="button" id="btnConfirmImport" class="sm" style="margin-top:6px;">Cargar álbum</button>
   </div>
-  <div class="kbd-hint">Atajos PC: <strong>1</strong> x1 · <strong>2</strong> x2 · <strong>0</strong> x10 · <strong>←/→</strong> navegar carta · <strong>G</strong> galería · <strong>Esc</strong> cerrar</div>
+  <div class="kbd-hint">Atajos PC: <strong>1</strong> x1 · <strong>2</strong> x2 · <strong>5</strong> x5 · <strong>←/→</strong> navegar carta · <strong>G</strong> galería · <strong>Esc</strong> cerrar</div>
 </div>
 
 <div id="modal" class="modal">
@@ -613,6 +865,7 @@ const RARITY_ORDER = ["cardone", "USR", "UR", "SSR", "SR", "R", "N"];
 const RARITY_RANK = { cardone: 7, USR: 6, UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
 const DUST_BY_RARITY = { N: 2, R: 3, SR: 5, SSR: 10, UR: 40, USR: 60, cardone: 90 };
 const PITY_GOAL = 40;
+const DAILY_WHEEL_FREE_SPINS = 2;
 
 const CARDS = [
   { id: "c1",    name: "Lighteli",        rarity: "cardone", file: "1.png",    lore: "La reliquia suprema de la galaxia de lighteli." },
@@ -646,24 +899,25 @@ const CARDS = [
   { id: "c22",   name: "Darklight",       rarity: "UR",      file: "22.png",   lore: "Nueva carta en la carpeta UR." },
   { id: "c19",   name: "KitsuEli",        rarity: "USR",     file: "19.png",   lore: "lighteli." },
   { id: "c29",   name: "Eat Eli",         rarity: "USR",     file: "29.png",   lore: "Nueva carta en la carpeta USR." },
-  { id: "c31",   name: "cardone #31",     rarity: "cardone", file: "31.png",   lore: "Nueva reliquia en cardone." },
-  { id: "c34",   name: "N #34",           rarity: "N",       file: "34.png",   lore: "Nueva carta en la carpeta N." },
-  { id: "c47",   name: "N #47",           rarity: "N",       file: "47.png",   lore: "Nueva carta en la carpeta N." },
-  { id: "c48",   name: "N #48",           rarity: "N",       file: "48.png",   lore: "Nueva carta en la carpeta N." },
-  { id: "c49",   name: "N #49",           rarity: "N",       file: "49.png",   lore: "Nueva carta en la carpeta N." },
-  { id: "c50",   name: "N #50",           rarity: "N",       file: "50.png",   lore: "Nueva carta en la carpeta N." },
-  { id: "c38",   name: "R #38",           rarity: "R",       file: "38.png",   lore: "Nueva carta en la carpeta R." },
-  { id: "c39",   name: "SR #39",          rarity: "SR",      file: "39.png",   lore: "Nueva carta en la carpeta SR." },
-  { id: "c33",   name: "SSR #33",         rarity: "SSR",     file: "33.png",   lore: "Nueva carta en la carpeta SSR." },
-  { id: "c40",   name: "SSR #40",         rarity: "SSR",     file: "40.png",   lore: "Nueva carta en la carpeta SSR." },
-  { id: "c41",   name: "SSR #41",         rarity: "SSR",     file: "41.png",   lore: "Nueva carta en la carpeta SSR." },
-  { id: "c43",   name: "UR #43",          rarity: "UR",      file: "43.png",   lore: "Nueva carta en la carpeta UR." },
-  { id: "c44",   name: "UR #44",          rarity: "UR",      file: "44.png",   lore: "Nueva carta en la carpeta UR." },
-  { id: "c46",   name: "UR #46",          rarity: "UR",      file: "46.png",   lore: "Nueva carta en la carpeta UR." },
-  { id: "c32",   name: "USR #32",         rarity: "USR",     file: "32.png",   lore: "Nueva carta en la carpeta USR." },
-  { id: "c36",   name: "USR #36",         rarity: "USR",     file: "36.png",   lore: "Nueva carta en la carpeta USR." },
-  { id: "c37",   name: "USR #37",         rarity: "USR",     file: "37.png",   lore: "Nueva carta en la carpeta USR." },
-  { id: "c42",   name: "USR #42",         rarity: "USR",     file: "42.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c31",   name: "Hatsune Miku",    rarity: "cardone", file: "31.png",   lore: "Nueva reliquia en cardone." },
+  { id: "c34",   name: "Bonjour",         rarity: "N",       file: "34.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c47",   name: "waaar",           rarity: "N",       file: "47.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c48",   name: "Talk",            rarity: "UR",      file: "48.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c49",   name: "Light Sign",      rarity: "N",       file: "49.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c50",   name: "ok bien",         rarity: "N",       file: "50.png",   lore: "Nueva carta en la carpeta N." },
+  { id: "c38",   name: "LaiLai",          rarity: "R",       file: "38.png",   lore: "Nueva carta en la carpeta R." },
+  { id: "c39",   name: "HastsuEli",       rarity: "SR",      file: "39.png",   lore: "Nueva carta en la carpeta SR." },
+  { id: "c33",   name: "RossetEli",       rarity: "SSR",     file: "33.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c40",   name: "NeonPink",        rarity: "SSR",     file: "40.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c41",   name: "Daysi lai",       rarity: "SSR",     file: "41.png",   lore: "Nueva carta en la carpeta SSR." },
+  { id: "c43",   name: "Sweet Wine",      rarity: "UR",      file: "43.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c44",   name: "Light Night",     rarity: "UR",      file: "44.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c46",   name: "Seductress",      rarity: "UR",      file: "46.png",   lore: "Nueva carta en la carpeta UR." },
+  { id: "c45",   name: "Sacred Soul",     rarity: "USR",     file: "45.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c32",   name: "Drink Me",        rarity: "USR",     file: "32.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c36",   name: "LiLi",            rarity: "USR",     file: "36.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c37",   name: "DoroEli",         rarity: "USR",     file: "37.png",   lore: "Nueva carta en la carpeta USR." },
+  { id: "c42",   name: "sectLai",         rarity: "USR",     file: "42.png",   lore: "Nueva carta en la carpeta USR." },
 ];
 
 const CONSTELLATIONS = [
@@ -671,6 +925,25 @@ const CONSTELLATIONS = [
   { id: "set_crimson", title: "🌹 Eclipse Carmesí", reward: 65, ids: ["c5", "c13", "c14", "c16", "c22", "c24"] },
   { id: "set_vt", title: "👑 Núcleo de Lighteli", reward: 90, ids: ["c1", "c7", "c19", "c21_1", "c23"] },
   { id: "set_cozy", title: "🍰 Refugio & Dulzura", reward: 35, ids: ["c2", "c4", "c8", "c9", "c27", "c29"] }
+];
+
+const COMMUNITY_BADGES = [
+  { id: "badge_refugio", icon: "🏠", name: "Habitante del Refugio", desc: "Miembro oficial de la comunidad de Lighteli" },
+  { id: "badge_rose", icon: "🌹", name: "Rosa Carmesí", desc: "Fiel seguidor de las noches estelares de Eli" },
+  { id: "badge_kitsune", icon: "🦊", name: "Espíritu KitsuEli", desc: "Bendición mística de la galaxia de Lighteli" },
+  { id: "badge_crown", icon: "👑", name: "Guardián Real de Lighteli", desc: "Insignia legendaria de la comunidad" }
+];
+
+const WHEEL_SEGMENTS = [
+  { id: "w_dust10",   label: "+10 ✨ Polvo",         short: "+10✨",     weight: 28, color: "#334155", type: "dust",  amount: 10 },
+  { id: "w_pulls2",   label: "+2 🎟️ Tiradas",       short: "+2🎟️",     weight: 24, color: "#0369a1", type: "pulls", amount: 2 },
+  { id: "w_dust25",   label: "+25 ✨ Polvo",         short: "+25✨",     weight: 16, color: "#7e22ce", type: "dust",  amount: 25 },
+  { id: "w_pity5",    label: "+5 Pity UR+",          short: "+5 Pity",   weight: 12, color: "#b45309", type: "pity",  amount: 5 },
+  { id: "w_pulls5",   label: "+5 🎟️ Tiradas",       short: "+5🎟️",     weight: 8,  color: "#be123c", type: "pulls", amount: 5 },
+  { id: "w_badge_ref",label: "🏠 Insignia Gacha", short: "🏠 Refugio",weight: 6,  color: "#047857", type: "badge", badgeId: "badge_refugio", fallbackDust: 35 },
+  { id: "w_badge_ros",label: "🌹 Insignia RosEli",    short: "🌹 Rosa",   weight: 4,  color: "#9d174d", type: "badge", badgeId: "badge_rose",    fallbackDust: 50 },
+  { id: "w_badge_kit",label: "🦊 Insignia KitsuEli",short: "🦊 Kitsu",  weight: 1.5,color: "#6d28d9", type: "badge", badgeId: "badge_kitsune", fallbackDust: 80 },
+  { id: "w_badge_crn",label: "👑 Insignia Guardián de Galaxia",short: "👑 Guardián",weight: 0.5,color: "#ca8a04", type: "badge", badgeId: "badge_crown",   fallbackDust: 140 }
 ];
 
 const HOLO_RARITIES = new Set(["UR", "USR", "cardone"]);
@@ -707,9 +980,8 @@ function initMetaDefaults() {
   if (typeof meta.dupeStreak !== "number") meta.dupeStreak = 0;
   if (typeof meta.dust !== "number") meta.dust = 0;
   if (typeof meta.bonusPulls !== "number") meta.bonusPulls = 0;
-  if (typeof meta.triviaStreak !== "number") meta.triviaStreak = 0;
   if (typeof meta.totalPulls !== "number") meta.totalPulls = 0;
-  if (!Array.isArray(meta.triviaSolvedIds)) meta.triviaSolvedIds = [];
+  if (!Array.isArray(meta.communityBadges)) meta.communityBadges = [];
   if (!Array.isArray(meta.favorites)) meta.favorites = [];
   if (!Array.isArray(meta.showcase)) meta.showcase = [];
   if (!Array.isArray(meta.history)) meta.history = [];
@@ -719,13 +991,23 @@ function initMetaDefaults() {
     const yesterday = new Date(Date.now() - 86400000);
     const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
     const prevStreak = (meta.daily && meta.daily.date === yKey) ? (meta.daily.loginStreak || 1) : 0;
-    meta.daily = { date: todayKey(), loginStreak: prevStreak + 1, pullsToday: 0, newToday: 0, triviaWon: 0, claimedQuests: [] };
+    meta.daily = {
+      date: todayKey(),
+      loginStreak: prevStreak + 1,
+      pullsToday: 0,
+      newToday: 0,
+      wheelSpinsUsed: 0,
+      wheelSpinsTotal: 0,
+      claimedQuests: []
+    };
     meta.dust += 10;
   }
+  if (typeof meta.daily.wheelSpinsUsed !== "number") meta.daily.wheelSpinsUsed = 0;
+  if (typeof meta.daily.wheelSpinsTotal !== "number") meta.daily.wheelSpinsTotal = 0;
 }
 initMetaDefaults();
 
-let hubTab = "forge";
+let hubTab = "wheel";
 let albumFilter = "all";
 let albumRarityFilter = "";
 let albumCompact = false;
@@ -735,15 +1017,16 @@ let albumSearch = "";
 let currentModalCard = null;
 const MAX_COPY_THRESHOLD = 5;
 let isDrawing = false;
+let isWheelSpinning = false;
+let wheelAngle = 0;
+let lastWheelPrize = null;
 let pulseTimer = null;
 let audioCtx = null;
 let toastTimer = null;
 let pendingTimers = [];
 let activeMultiPicks = null;
-let triviaState = null;
 
 let albumRenderSig = "";
-let queueToken = 0;
 const loadedSrcCache = new Set();
 
 const LIMIT_OPT_KEY = "gacha_pull_limit_v1";
@@ -759,7 +1042,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
 function applyLiteClass() {
@@ -809,6 +1092,21 @@ function playStarSparkle(pitchBoost = 1) {
     osc.connect(gain); gain.connect(ctx.destination);
     osc.start(now + i * 0.045); osc.stop(now + i * 0.045 + 0.24);
   });
+}
+function playWheelTick() {
+  if (!sfxEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(740, now);
+  osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+  gain.gain.setValueAtTime(0.04, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(now); osc.stop(now + 0.045);
 }
 function playExtremeBell(rarity) {
   if (!sfxEnabled) return;
@@ -949,7 +1247,7 @@ function triggerStageCelebration(slotEl, card) {
 function revealSlot(div, card, count, isNew, dustGain = 0) {
   const holoClass = getRarityEffectClass(card.rarity, true);
   const src = getImgPath(card);
-  div.className = `slot r-${card.rarity} ${holoClass}`;
+  div.className = `slot neon-pull r-${card.rarity} ${holoClass}`;
   div.innerHTML = `
     <span class="tag-last">ÚLTIMA</span>
     ${isNew ? `<span class="tag-new">¡NUEVA!</span>` : `<span class="tag-dust">+${dustGain}✨</span>`}
@@ -977,12 +1275,12 @@ function revealSlot(div, card, count, isNew, dustGain = 0) {
 function renderMultiSummary(picks) {
   const box = document.getElementById("multiSummary");
   if (!box) return;
-  if (!picks || picks.length < 10) { box.classList.remove("show"); box.innerHTML = ""; return; }
+  if (!picks || picks.length < 5) { box.classList.remove("show"); box.innerHTML = ""; return; }
   const highs = picks.filter(p => HOLO_RARITIES.has(p.card.rarity));
   const news = picks.filter(p => p.isNew);
   const dustTotal = picks.reduce((s, p) => s + p.dustGain, 0);
   const highBadges = highs.length ? highs.map(p => `<span class="badge b-${p.card.rarity}">${p.card.rarity} ${p.card.name}</span>`).join(" ") : "<span style='color:var(--muted)'>Ninguna UR+ en este lote</span>";
-  box.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><strong>✨ Resumen Tirada x10</strong><span>Nuevas: <strong>${news.length}</strong> · Polvo ganado: <strong>+${dustTotal}✨</strong></span></div><div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${highBadges}</div>`;
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><strong>✨ Resumen Tirada x${picks.length}</strong><span>Nuevas: <strong>${news.length}</strong> · Polvo ganado: <strong>+${dustTotal}✨</strong></span></div><div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${highBadges}</div>`;
   box.classList.add("show");
 }
 
@@ -1061,15 +1359,15 @@ function draw(n, forcePityChest = false) {
     renderMultiSummary(picks); renderInfo(true); return;
   }
 
-  if (n >= 10 && toolbar && multiStatus) { toolbar.classList.add("show"); multiStatus.textContent = `Revelando cápsulas: 0 / ${n}`; }
+  if (n >= 5 && toolbar && multiStatus) { toolbar.classList.add("show"); multiStatus.textContent = `Revelando cápsulas: 0 / ${n}`; }
 
   picks.forEach((item, idx) => {
-    const shakeMs = n >= 10 ? (260 + idx * 110) : (420 + idx * 160);
+    const shakeMs = n >= 5 ? (300 + idx * 140) : (420 + idx * 160);
     const tid = setTimeout(() => {
       if (!activeMultiPicks || activeMultiPicks.revealed[idx]) return;
       revealSlot(slots[idx], item.card, item.count, item.isNew, item.dustGain);
       activeMultiPicks.revealed[idx] = true;
-      if (n >= 10 && multiStatus) multiStatus.textContent = `Revelando cápsulas: ${activeMultiPicks.revealed.filter(Boolean).length} / ${n}`;
+      if (n >= 5 && multiStatus) multiStatus.textContent = `Revelando cápsulas: ${activeMultiPicks.revealed.filter(Boolean).length} / ${n}`;
       if (idx === picks.length - 1) {
         if (toolbar) toolbar.classList.remove("show");
         isDrawing = false; activeMultiPicks = null;
@@ -1114,7 +1412,7 @@ function openCardModal(card, count) {
   const modal = document.getElementById("modal");
   const holoClass = getRarityEffectClass(card.rarity, true);
   resetModalTilt();
-  modalBox.className = `modal-box r-${card.rarity} frame-${card.rarity} ${holoClass}`;
+  modalBox.className = `modal-box inspect-glow r-${card.rarity} frame-${card.rarity} ${holoClass}`;
   const modalImg = document.getElementById("modalImg");
   modalImg.dataset.fbStep = "0";
   modalImg.onerror = () => handleImgFallback(modalImg, card);
@@ -1167,7 +1465,7 @@ document.addEventListener("keydown", e => {
   if (tag === "input" || tag === "textarea" || tag === "select") return;
   if (e.key === "1") draw(1);
   if (e.key === "2") draw(2);
-  if (e.key === "0") draw(10);
+  if (e.key === "5") draw(5);
 });
 
 const btnSkipMulti = document.getElementById("btnSkipMulti");
@@ -1214,63 +1512,135 @@ function updateTimerTexts() {
   document.getElementById("dupeStreakInfo").textContent = `Rep. seguidas: ${meta.dupeStreak}`;
   document.getElementById("pull1").disabled = isDrawing || totalAvail < 1;
   document.getElementById("pull2").disabled = isDrawing || totalAvail < 2;
-  document.getElementById("pull10").disabled = isDrawing || totalAvail < 10;
+  document.getElementById("pull5").disabled = isDrawing || totalAvail < 5;
 }
 
 function getDailyQuests() {
   return [
     { id: "q_pull5", title: "Abre 5 cápsulas hoy", cur: Math.min(5, meta.daily.pullsToday), goal: 5, pulls: 4 },
     { id: "q_new2", title: "Descubre 2 cartas nuevas hoy", cur: Math.min(2, meta.daily.newToday), goal: 2, pulls: 6 },
-    { id: "q_trivia1", title: "Acierta 1 silueta en Trivia", cur: Math.min(1, meta.daily.triviaWon), goal: 1, pulls: 5 },
+    { id: "q_wheel1", title: "Gira la Ruleta Estelar 1 vez hoy", cur: Math.min(1, meta.daily.wheelSpinsTotal || 0), goal: 1, pulls: 4 },
     { id: "q_show3", title: "Equipa 3 cartas en tu Vitrina", cur: Math.min(3, meta.showcase.length), goal: 3, pulls: 5 }
   ];
 }
 
-const silhouetteCache = new Map();
-function getSilhouetteDataUrl(card) {
-  if (silhouetteCache.has(card.id)) return silhouetteCache.get(card.id);
-  const rawSrc = getImgPath(card);
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.onload = () => {
-    try {
-      const c = document.createElement("canvas"); c.width = 172; c.height = 228;
-      const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, c.width, c.height);
-      const data = ctx.getImageData(0, 0, c.width, c.height); const px = data.data;
-      let transparentPixels = 0;
-      for (let i = 0; i < px.length; i += 4) if (px[i + 3] < 40) transparentPixels++;
-      const hasAlpha = transparentPixels > (px.length / 4) * 0.08;
-      for (let i = 0; i < px.length; i += 4) {
-        if (hasAlpha) {
-          if (px[i + 3] >= 40) { px[i] = 28; px[i + 1] = 10; px[i + 2] = 22; px[i + 3] = 255; } else px[i + 3] = 0;
-        } else {
-          const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-          const v = lum > 110 ? 28 : 10;
-          px[i] = v; px[i + 1] = Math.round(v * 0.45); px[i + 2] = Math.round(v * 0.75); px[i + 3] = 255;
-        }
-      }
-      ctx.putImageData(data, 0, 0);
-      silhouetteCache.set(card.id, c.toDataURL("image/png"));
-      if (hubTab === "trivia") renderGalaxyHub();
-    } catch (_) {}
-  };
-  img.src = rawSrc;
-  return rawSrc;
+function pickWheelSegment() {
+  const totalWeight = WHEEL_SEGMENTS.reduce((s, seg) => s + seg.weight, 0);
+  let r = Math.random() * totalWeight;
+  for (let i = 0; i < WHEEL_SEGMENTS.length; i++) {
+    r -= WHEEL_SEGMENTS[i].weight;
+    if (r <= 0) return i;
+  }
+  return 0;
 }
 
-function buildTriviaRound(forceNew = false) {
-  if (!forceNew && triviaState && !triviaState.answered) return triviaState;
-  const solvedSet = new Set(meta.triviaSolvedIds || []);
-  const unsolved = CARDS.filter(c => !solvedSet.has(c.id));
-  const pool = unsolved.length >= 4 ? unsolved : CARDS;
-  const target = pool[Math.floor(Math.random() * pool.length)];
-  const others = CARDS.filter(c => c.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
-  const options = [target, ...others].sort(() => Math.random() - 0.5);
-  const streak = meta.triviaStreak || 0;
-  const mode = streak >= 5 ? "rot" : streak >= 2 ? "zoom" : "normal";
-  const bonusDust = mode === "rot" ? 12 : mode === "zoom" ? 10 : 8;
-  triviaState = { target, options, answered: false, won: false, hintUsed: false, mode, bonusDust };
-  return triviaState;
+function buildWheelSvgDataUri() {
+  const cx = 150, cy = 150, radius = 148;
+  const count = WHEEL_SEGMENTS.length;
+  const sliceDeg = 360 / count;
+  let paths = "";
+  for (let i = 0; i < count; i++) {
+    const seg = WHEEL_SEGMENTS[i];
+    const startDeg = -90 + i * sliceDeg;
+    const endDeg = startDeg + sliceDeg;
+    const midDeg = startDeg + sliceDeg / 2;
+    const sRad = (startDeg * Math.PI) / 180;
+    const eRad = (endDeg * Math.PI) / 180;
+    const mRad = (midDeg * Math.PI) / 180;
+    const x1 = cx + radius * Math.cos(sRad);
+    const y1 = cy + radius * Math.sin(sRad);
+    const x2 = cx + radius * Math.cos(eRad);
+    const y2 = cy + radius * Math.sin(eRad);
+    const tx = cx + (radius * 0.64) * Math.cos(mRad);
+    const ty = cy + (radius * 0.64) * Math.sin(mRad);
+    paths += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${radius},${radius} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${seg.color}" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>`;
+    paths += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(midDeg + 90).toFixed(1)}, ${tx.toFixed(1)}, ${ty.toFixed(1)})">${seg.short}</text>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">${paths}</svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+const WHEEL_SVG_URI = buildWheelSvgDataUri();
+
+function spinGalaxyWheel(useDustExtra = false) {
+  if (isWheelSpinning) return;
+  const freeLeft = Math.max(0, DAILY_WHEEL_FREE_SPINS - (meta.daily.wheelSpinsUsed || 0));
+  if (!useDustExtra) {
+    if (freeLeft <= 0) {
+      showToast("Ya usaste tus 2 tiradas diarias gratis. Puedes girar con 20 ✨.");
+      return;
+    }
+    meta.daily.wheelSpinsUsed = (meta.daily.wheelSpinsUsed || 0) + 1;
+  } else {
+    if (meta.dust < 20) {
+      showToast("Necesitas 20 ✨ de Polvo Estelar para un giro extra.");
+      return;
+    }
+    meta.dust -= 20;
+  }
+
+  meta.daily.wheelSpinsTotal = (meta.daily.wheelSpinsTotal || 0) + 1;
+  saveMeta();
+
+  isWheelSpinning = true;
+  const winIdx = pickWheelSegment();
+  const seg = WHEEL_SEGMENTS[winIdx];
+  const sliceDeg = 360 / WHEEL_SEGMENTS.length;
+  const targetCenter = winIdx * sliceDeg + sliceDeg / 2;
+  const desiredMod = (360 - targetCenter) % 360;
+  const currentMod = ((wheelAngle % 360) + 360) % 360;
+  const delta = ((desiredMod - currentMod) + 360) % 360;
+  const extraSpins = 5 * 360;
+  wheelAngle += extraSpins + delta;
+
+  renderGalaxyHub();
+
+  const disk = document.getElementById("galaxyWheelDisk");
+  if (disk) {
+    requestAnimationFrame(() => {
+      disk.style.transform = `rotate(${wheelAngle}deg)`;
+    });
+  }
+
+  let tickCount = 0;
+  const tickInterval = setInterval(() => {
+    tickCount++;
+    if (tickCount > 18) { clearInterval(tickInterval); return; }
+    playWheelTick();
+  }, 190);
+
+  setTimeout(() => {
+    clearInterval(tickInterval);
+    isWheelSpinning = false;
+    let msg = "";
+    if (seg.type === "dust") {
+      meta.dust += seg.amount;
+      msg = `🎡 ¡Ganaste +${seg.amount} ✨ Polvo Estelar!`;
+      playStarSparkle(1.2);
+    } else if (seg.type === "pulls") {
+      meta.bonusPulls += seg.amount;
+      msg = `🎡 ¡Ganaste +${seg.amount} 🎟️ Tiradas extra para el Gacha!`;
+      playStarSparkle(1.28);
+    } else if (seg.type === "pity") {
+      meta.pity = Math.min(PITY_GOAL, meta.pity + seg.amount);
+      msg = `🎡 ¡Subiste +${seg.amount} en tu Pity UR+ (${meta.pity}/${PITY_GOAL})!`;
+      playStarSparkle(1.25);
+    } else if (seg.type === "badge") {
+      const badgeObj = COMMUNITY_BADGES.find(b => b.id === seg.badgeId);
+      if (!meta.communityBadges.includes(seg.badgeId)) {
+        meta.communityBadges.push(seg.badgeId);
+        msg = `👑 ¡Insignia desbloqueada: ${badgeObj.icon} ${badgeObj.name}!`;
+        playExtremeBell("cardone");
+      } else {
+        meta.dust += seg.fallbackDust;
+        msg = `🎡 Insignia repetida (${badgeObj.name}) → +${seg.fallbackDust} ✨ Polvo Estelar!`;
+        playExtremeBell("UR");
+      }
+    }
+    lastWheelPrize = msg;
+    saveMeta();
+    renderInfo(true);
+    showToast(msg);
+  }, 4300);
 }
 
 function forgeMissingByRarity(rarity, cost) {
@@ -1296,9 +1666,51 @@ function renderGalaxyHub() {
   const quests = getDailyQuests();
   const claimableQuests = quests.filter(q => q.cur >= q.goal && !meta.daily.claimedQuests.includes(q.id)).length;
   const claimableSets = CONSTELLATIONS.filter(s => s.ids.every(id => (album[id] || 0) > 0) && !meta.claimedSets.includes(s.id)).length;
+  const freeWheelLeft = Math.max(0, DAILY_WHEEL_FREE_SPINS - (meta.daily.wheelSpinsUsed || 0));
 
   let bodyHtml = "";
-  if (hubTab === "forge") {
+  if (hubTab === "wheel") {
+    const totalW = WHEEL_SEGMENTS.reduce((s, x) => s + x.weight, 0);
+    bodyHtml = `
+      <div class="wheel-layout">
+        <div class="wheel-stage">
+          <div class="wheel-pointer"></div>
+          <div id="galaxyWheelDisk" class="wheel-disk" style="background:url('${WHEEL_SVG_URI}') center/cover no-repeat; transform:rotate(${wheelAngle}deg);"></div>
+          <div class="wheel-hub-cap">✦</div>
+        </div>
+        <div class="wheel-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:13px;color:#fef08a;">🎡 Ruleta Estelar de Lighteli</strong>
+            <span class="login-tag">Tiradas diarias gratis: ${freeWheelLeft} / ${DAILY_WHEEL_FREE_SPINS}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+            Gana <strong>Polvo ✨</strong>, <strong>Tiradas 🎟️</strong>, <strong>Pity UR+</strong> o <strong>Insignias exclusivas de la comunidad, la ruleta es puro aspecto visual ya que las probabilidades ya están marcadas xd</strong> con distintas probabilidades.
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
+            <button type="button" class="gold sm" id="btnSpinFree" ${isWheelSpinning || freeWheelLeft <= 0 ? "disabled" : ""}>
+              🎡 Tirada diaria gratis (${freeWheelLeft}/${DAILY_WHEEL_FREE_SPINS})
+            </button>
+            <button type="button" class="sec sm" id="btnSpinDust" ${isWheelSpinning || meta.dust < 20 ? "disabled" : ""}>
+              ✨ Giro extra (20 ✨)
+            </button>
+          </div>
+          ${lastWheelPrize ? `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.45);color:#fef08a;font-size:12px;font-weight:700;">${lastWheelPrize}</div>` : ""}
+          <div class="wheel-odds-list">
+            ${WHEEL_SEGMENTS.map(seg => {
+              const prob = ((seg.weight / totalW) * 100).toFixed(1);
+              return `<div class="wheel-odd-item"><span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span class="wheel-odd-dot" style="background:${seg.color}"></span><span>${seg.label}</span></span><strong style="color:#fda4af;">${prob}%</strong></div>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="badges-shelf">
+        <div style="width:100%;font-size:12px;font-weight:700;color:#fce7f3;">🏅 Insignias de la Comunidad de Lighteli (${meta.communityBadges.length}/${COMMUNITY_BADGES.length}):</div>
+        ${COMMUNITY_BADGES.map(b => {
+          const has = meta.communityBadges.includes(b.id);
+          return `<span class="comm-badge ${has ? "unlocked" : ""}" title="${b.desc}">${b.icon} ${b.name} ${has ? "✓" : "🔒"}</span>`;
+        }).join("")}
+      </div>`;
+  } else if (hubTab === "forge") {
     const recipes = [
       { rarity: "N", cost: 15, label: "Carta N Faltante" },
       { rarity: "R", cost: 35, label: "Carta R Faltante" },
@@ -1333,41 +1745,22 @@ function renderGalaxyHub() {
       }).join("");
       return `<div class="set-card ${done ? "complete" : ""}"><div style="display:flex;justify-content:space-between;gap:6px;"><strong style="font-size:12px;">${s.title}</strong><span style="font-size:11px;color:#fda4af;">${have}/${s.ids.length}</span></div><div class="set-mini-row">${minis}</div><button type="button" class="sm ${done && !claimed ? "gold" : "sec"}" style="margin-top:8px;width:100%;" data-claim-set="${s.id}" ${done && !claimed ? "" : "disabled"}>${claimed ? "✓ Sello obtenido" : done ? `Reclamar +${s.reward}✨` : `Recompensa: +${s.reward}✨`}</button></div>`;
     }).join("") + `</div>`;
-  } else if (hubTab === "trivia") {
-    const t = buildTriviaRound(false);
-    const silUrl = t.answered ? getImgPath(t.target) : getSilhouetteDataUrl(t.target);
-    const isCanvasSil = !t.answered && silhouetteCache.has(t.target.id);
-    const diffLabel = t.mode === "rot" ? "Rotada 24°" : t.mode === "zoom" ? "Zoom" : "Clásica";
-    const diffClass = !t.answered && t.mode === "zoom" ? "diff-zoom" : (!t.answered && t.mode === "rot" ? "diff-rot" : "");
-    const clue = t.target.lore && !t.target.lore.startsWith("Nueva carta") ? `"${t.target.lore}"` : `Carpeta ${t.target.rarity}`;
-    const maskedName = t.target.name[0] + "•".repeat(Math.max(2, t.target.name.length - 1));
-    bodyHtml = `
-      <div class="trivia-meta-row">
-        <span>Silueta (${diffLabel}) · Premio: <strong>+${t.bonusDust || 8} ✨ Polvo</strong></span>
-        <span style="color:#fde047;font-weight:700;">Racha: ${meta.triviaStreak || 0} 🔥 · Resueltas: ${(meta.triviaSolvedIds || []).length}/${CARDS.length}</span>
-      </div>
-      <div class="trivia-wrap">
-        <img class="trivia-sil ${diffClass} ${isCanvasSil ? "canvas-sil" : ""} ${t.answered ? "revealed" : ""}" src="${silUrl}" alt="Silueta" oncontextmenu="return false">
-        <div style="flex:1 1 210px;">
-          <div style="font-size:12px;color:#fce7f3;margin-bottom:7px;"><span class="badge b-${t.target.rarity}">${t.target.rarity}</span> <em>${clue}</em>${t.hintUsed && !t.answered ? `<div style="margin-top:4px;color:#fde047;font-size:11px;">Inicial: <strong>${maskedName}</strong></div>` : ""}</div>
-          <div class="trivia-opts">${t.options.map(opt => `<button type="button" class="${t.answered && opt.id === t.target.id ? "gold sm" : "sec sm"}" data-trivia-pick="${opt.id}" ${t.answered ? "disabled" : ""}>${opt.name}</button>`).join("")}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            ${!t.answered && !t.hintUsed ? `<button type="button" class="sec sm" id="btnTriviaHint" ${meta.dust < 2 ? "disabled" : ""}>💡 Pista (2 ✨)</button>` : ""}
-            ${t.answered ? `<button type="button" class="sm" id="btnNextTrivia">Siguiente silueta →</button>` : ""}
-          </div>
-        </div>
-      </div>`;
   }
 
   hubEl.innerHTML = `
     <div class="hub-tabs">
+      <button type="button" class="hub-tab ${hubTab === "wheel" ? "active" : ""}" data-hub="wheel">🎡 Ruleta${freeWheelLeft > 0 ? ` (${freeWheelLeft} gratis)` : ""}</button>
       <button type="button" class="hub-tab ${hubTab === "forge" ? "active" : ""}" data-hub="forge">⚗️ Forja (${meta.dust}✨)</button>
       <button type="button" class="hub-tab ${hubTab === "quests" ? "active" : ""}" data-hub="quests">📜 Misiones${claimableQuests ? ` (${claimableQuests})` : ""}</button>
       <button type="button" class="hub-tab ${hubTab === "sets" ? "active" : ""}" data-hub="sets">🌌 Constelaciones${claimableSets ? ` (${claimableSets})` : ""}</button>
-      <button type="button" class="hub-tab ${hubTab === "trivia" ? "active" : ""}" data-hub="trivia">🎭 Silueta</button>
     </div>${bodyHtml}`;
 
-  hubEl.querySelectorAll("[data-hub]").forEach(btn => { btn.onclick = () => { hubTab = btn.dataset.hub; renderGalaxyHub(); }; });
+  hubEl.querySelectorAll("[data-hub]").forEach(btn => { btn.onclick = () => { if (!isWheelSpinning) { hubTab = btn.dataset.hub; renderGalaxyHub(); } }; });
+  const btnSpinFree = document.getElementById("btnSpinFree");
+  if (btnSpinFree) btnSpinFree.onclick = () => spinGalaxyWheel(false);
+  const btnSpinDust = document.getElementById("btnSpinDust");
+  if (btnSpinDust) btnSpinDust.onclick = () => spinGalaxyWheel(true);
+
   hubEl.querySelectorAll("[data-forge-rarity]").forEach(btn => { btn.onclick = () => forgeMissingByRarity(btn.dataset.forgeRarity, Number(btn.dataset.forgeCost)); });
   const buyRefundBtn = document.getElementById("btnBuyRefund");
   if (buyRefundBtn) buyRefundBtn.onclick = () => { if (meta.dust < 25) return; meta.dust -= 25; refundPulls(3); saveMeta(); renderInfo(true); showToast("✨ +3 tiradas recuperadas."); };
@@ -1385,26 +1778,6 @@ function renderGalaxyHub() {
       meta.claimedSets.push(s.id); meta.dust += s.reward; saveMeta(); playExtremeBell("UR"); renderInfo(true); showToast(`🌌 ¡${s.title}! +${s.reward} ✨`);
     };
   });
-  const hintBtn = document.getElementById("btnTriviaHint");
-  if (hintBtn) hintBtn.onclick = () => { if (!triviaState || triviaState.answered || triviaState.hintUsed || meta.dust < 2) return; meta.dust -= 2; triviaState.hintUsed = true; saveMeta(); renderInfo(true); };
-  hubEl.querySelectorAll("[data-trivia-pick]").forEach(btn => {
-    btn.onclick = () => {
-      if (!triviaState || triviaState.answered) return;
-      triviaState.answered = true;
-      const won = btn.dataset.triviaPick === triviaState.target.id;
-      triviaState.won = won;
-      if (won) {
-        const gain = triviaState.bonusDust || 8;
-        meta.dust += gain; meta.daily.triviaWon += 1; meta.triviaStreak += 1;
-        if (!meta.triviaSolvedIds.includes(triviaState.target.id)) meta.triviaSolvedIds.push(triviaState.target.id);
-        saveMeta(); playStarSparkle(1.25); showToast(`🎉 ¡Correcto! +${gain} ✨`); renderInfo(true);
-      } else {
-        meta.triviaStreak = 0; saveMeta(); showToast(`Era ${triviaState.target.name}.`); renderGalaxyHub();
-      }
-    };
-  });
-  const nextTriviaBtn = document.getElementById("btnNextTrivia");
-  if (nextTriviaBtn) nextTriviaBtn.onclick = () => { buildTriviaRound(true); renderGalaxyHub(); };
 }
 
 function matchesFilter(card, count) {
@@ -1433,7 +1806,7 @@ function sortCardsList(list) {
 
 function renderInfo(forceRebuild = false) {
   updateTimerTexts();
-  const sig = JSON.stringify({ album, albumFilter, albumRarityFilter, albumCompact, hideDupes, albumSort, albumSearch, meta, liteActive });
+  const sig = JSON.stringify({ album, albumFilter, albumRarityFilter, albumCompact, hideDupes, albumSort, albumSearch, meta, liteActive, hubTab, wheelAngle });
   if (!forceRebuild && sig === albumRenderSig) return;
   albumRenderSig = sig;
 
@@ -1444,6 +1817,12 @@ function renderInfo(forceRebuild = false) {
 
   const rankEl = document.getElementById("rankTitle");
   if (rankEl) rankEl.textContent = `Rango: ${owned === CARDS.length ? "Deidad de la Galaxia" : pct >= 75 ? "Guardiana Estelar" : pct >= 45 ? "Cazadora Cósmica" : pct >= 20 ? "Exploradora Lunar" : "Viajera Estelar"}`;
+
+  const headerBadgesEl = document.getElementById("activeBadgesHeader");
+  if (headerBadgesEl) {
+    const unlockedBadges = COMMUNITY_BADGES.filter(b => meta.communityBadges.includes(b.id));
+    headerBadgesEl.innerHTML = unlockedBadges.map(b => `<span class="comm-badge unlocked" style="padding:2px 8px;font-size:10px;">${b.icon} ${b.name}</span>`).join("");
+  }
 
   const badgeEl = document.getElementById("masterBadge");
   if (owned === CARDS.length) { badgeEl.textContent = `👑 ¡ÁLBUM COMPLETO (${CARDS.length}/${CARDS.length})!`; badgeEl.classList.add("show"); }
@@ -1560,11 +1939,11 @@ function copyTextHelper(text, okMsg) {
 
 document.getElementById("btnShareStreak").onclick = () => {
   const owned = CARDS.filter(c => album[c.id]).length;
-  copyTextHelper(`✨ Gachapon Galaxia lighteli · ${owned}/${CARDS.length} · Racha: ${meta.daily.loginStreak}d`, "¡Resumen copiado!");
+  copyTextHelper(`✨ Gachapon Galaxia lighteli · ${owned}/${CARDS.length} · Racha: ${meta.daily.loginStreak}d · Insignias: ${meta.communityBadges.length}/${COMMUNITY_BADGES.length}`, "¡Resumen copiado!");
 };
 document.getElementById("btnShareAlbum").onclick = () => {
   const owned = CARDS.filter(c => album[c.id]).length;
-  copyTextHelper(`🌌 Colección lighteli: ${owned}/${CARDS.length} · Polvo: ${meta.dust}✨`, "¡Colección copiada!");
+  copyTextHelper(`🌌 Colección lighteli: ${owned}/${CARDS.length} · Polvo: ${meta.dust}✨ · Insignias: ${meta.communityBadges.length}/${COMMUNITY_BADGES.length}`, "¡Colección copiada!");
 };
 document.getElementById("btnExport").onclick = () => {
   copyTextHelper(btoa(unescape(encodeURIComponent(JSON.stringify({ album, meta })))), "¡Respaldo copiado!");
@@ -1599,7 +1978,7 @@ document.getElementById("btnGenProfileCard").onclick = async () => {
     }
   }
   ctx.fillStyle = "#e5d3da"; ctx.font = "700 16px system-ui, sans-serif";
-  ctx.fillText(`Siluetas resueltas: ${meta.triviaSolvedIds.length}/${CARDS.length}`, 580, 180);
+  ctx.fillText(`Insignias comunidad: ${meta.communityBadges.length}/${COMMUNITY_BADGES.length}`, 580, 180);
   ctx.fillText(`Tiradas bonus: +${meta.bonusPulls} 🎟️`, 580, 220);
   ctx.fillText(`Pity UR+: ${meta.pity}/${PITY_GOAL}`, 580, 260);
   ctx.fillText(`Favoritas: ${meta.favorites.length} ★`, 580, 300);
@@ -1643,6 +2022,7 @@ document.getElementById("btnConfirmImport").onclick = () => {
     for (const [id, cnt] of Object.entries(parsed.album || {})) if (validIds.has(id) && cnt > 0) cleanAlbum[id] = Math.floor(cnt);
     album = cleanAlbum;
     if (parsed.meta) Object.assign(meta, parsed.meta);
+    initMetaDefaults();
     localStorage.setItem(KEY, JSON.stringify(album)); saveMeta();
     document.getElementById("importArea").style.display = "none";
     renderInfo(true); showToast("¡Álbum restaurado!");
@@ -1656,18 +2036,159 @@ document.getElementById("toggleLite").onclick = () => { liteActive = !liteActive
 
 document.getElementById("pull1").onclick = () => draw(1);
 document.getElementById("pull2").onclick = () => draw(2);
-document.getElementById("pull10").onclick = () => draw(10);
+document.getElementById("pull5").onclick = () => draw(5);
 document.getElementById("pullPity").onclick = () => { if (meta.pity >= PITY_GOAL) draw(1, true); };
 document.getElementById("reset").onclick = () => {
-  if (isDrawing || !confirm("¿Borrar tu álbum guardado, polvo, misiones e historial?")) return;
+  if (isDrawing || isWheelSpinning || !confirm("¿Borrar tu álbum guardado, polvo, insignias, misiones e historial?")) return;
   album = {}; meta = {}; initMetaDefaults();
+  lastWheelPrize = null;
   localStorage.removeItem(KEY); localStorage.removeItem(META_KEY);
   document.getElementById("stage").innerHTML = "";
   document.getElementById("multiSummary").classList.remove("show");
   renderInfo(true); showToast("Reiniciado.");
 };
 
-applyLiteClass(); applyFastButton(); applyBgState(); applySfxState(); renderInfo(true);
+const THEME_KEY = "gacha_theme_v1";
+const THEMES = [
+  {
+    id: "crimson_galaxy",
+    name: "Carmesí Dorado",
+    swatch: "linear-gradient(135deg,#e11d48,#f59e0b,#701a75)",
+    bg: "#12090d",
+    card: "#1f1419",
+    txt: "#f6f1f3",
+    muted: "#b8a3ab",
+    bgLayer: "radial-gradient(circle at 18% 12%, rgba(225,29,72,.38), transparent 46%), radial-gradient(circle at 84% 20%, rgba(245,158,11,.18), transparent 44%), radial-gradient(circle at 52% 88%, rgba(136,19,55,.52), transparent 56%), linear-gradient(160deg, #1d0b13 0%, #12090d 55%, #1a0b12 100%)",
+    frame: "#ff2e63",
+    glow: "rgba(255,46,99,.75)",
+    titleGrad: "linear-gradient(90deg, #ff4d79, #facc15, #e879f9, #fb7185, #ff4d79)",
+    titleSub: "#fda4af",
+    accent: "#e11d48",
+    accentBorder: "rgba(251,113,133,.32)"
+  },
+  {
+    id: "aurora_nebula",
+    name: "Aurora Cian",
+    swatch: "linear-gradient(135deg,#06b6d4,#6366f1,#34d399)",
+    bg: "#07131d",
+    card: "#0e2230",
+    txt: "#ecfeff",
+    muted: "#99c7d6",
+    bgLayer: "radial-gradient(circle at 15% 18%, rgba(6,182,212,.36), transparent 48%), radial-gradient(circle at 85% 16%, rgba(52,211,153,.22), transparent 45%), radial-gradient(circle at 55% 90%, rgba(99,102,241,.42), transparent 56%), linear-gradient(160deg, #091d2c 0%, #07131d 58%, #0d1630 100%)",
+    frame: "#22d3ee",
+    glow: "rgba(34,211,238,.68)",
+    titleGrad: "linear-gradient(90deg, #67e8f9, #6ee7b7, #c4b5fd, #38bdf8, #67e8f9)",
+    titleSub: "#a5f3fc",
+    accent: "#0891b2",
+    accentBorder: "rgba(34,211,238,.34)"
+  },
+  {
+    id: "sakura_velvet",
+    name: "Sakura Lavanda",
+    swatch: "linear-gradient(135deg,#f472b6,#c084fc,#fde68a)",
+    bg: "#160d1c",
+    card: "#261730",
+    txt: "#fdf4ff",
+    muted: "#d8b4e2",
+    bgLayer: "radial-gradient(circle at 20% 14%, rgba(244,114,182,.34), transparent 48%), radial-gradient(circle at 82% 24%, rgba(192,132,252,.32), transparent 46%), radial-gradient(circle at 50% 88%, rgba(126,34,206,.45), transparent 55%), linear-gradient(160deg, #24102e 0%, #160d1c 56%, #1f1129 100%)",
+    frame: "#f472b6",
+    glow: "rgba(244,114,182,.72)",
+    titleGrad: "linear-gradient(90deg, #f9a8d4, #fde68a, #d8b4fe, #f472b6, #f9a8d4)",
+    titleSub: "#f5d0fe",
+    accent: "#db2777",
+    accentBorder: "rgba(244,114,182,.34)"
+  },
+  {
+    id: "jade_matcha",
+    name: "Jade Lunar",
+    swatch: "linear-gradient(135deg,#10b981,#eab308,#0f766e)",
+    bg: "#081612",
+    card: "#112620",
+    txt: "#ecfdf5",
+    muted: "#9fd4be",
+    bgLayer: "radial-gradient(circle at 18% 16%, rgba(16,185,129,.34), transparent 48%), radial-gradient(circle at 84% 20%, rgba(234,179,8,.20), transparent 44%), radial-gradient(circle at 52% 90%, rgba(15,118,110,.48), transparent 56%), linear-gradient(160deg, #0b221b 0%, #081612 56%, #10241b 100%)",
+    frame: "#34d399",
+    glow: "rgba(52,211,153,.66)",
+    titleGrad: "linear-gradient(90deg, #6ee7b7, #fde047, #5eead4, #34d399, #6ee7b7)",
+    titleSub: "#a7f3d0",
+    accent: "#059669",
+    accentBorder: "rgba(52,211,153,.32)"
+  },
+  {
+    id: "solar_amber",
+    name: "Ámbar Crepúsculo",
+    swatch: "linear-gradient(135deg,#f59e0b,#ea580c,#9d174d)",
+    bg: "#170e08",
+    card: "#28180e",
+    txt: "#fffbeb",
+    muted: "#e2be96",
+    bgLayer: "radial-gradient(circle at 18% 14%, rgba(245,158,11,.34), transparent 48%), radial-gradient(circle at 84% 22%, rgba(234,88,12,.26), transparent 45%), radial-gradient(circle at 52% 90%, rgba(157,23,77,.36), transparent 56%), linear-gradient(160deg, #24130a 0%, #170e08 58%, #1f1014 100%)",
+    frame: "#fbbf24",
+    glow: "rgba(251,191,36,.7)",
+    titleGrad: "linear-gradient(90deg, #fde68a, #fb7185, #fdba74, #facc15, #fde68a)",
+    titleSub: "#fed7aa",
+    accent: "#d97706",
+    accentBorder: "rgba(251,191,36,.34)"
+  },
+  {
+    id: "nord_slate",
+    name: "Bruma Nórdica",
+    swatch: "linear-gradient(135deg,#818cf8,#38bdf8,#f472b6)",
+    bg: "#0e111a",
+    card: "#191f2e",
+    txt: "#f1f5f9",
+    muted: "#b3c0d4",
+    bgLayer: "radial-gradient(circle at 20% 15%, rgba(129,140,248,.32), transparent 48%), radial-gradient(circle at 82% 20%, rgba(56,189,248,.22), transparent 45%), radial-gradient(circle at 52% 90%, rgba(244,114,182,.24), transparent 56%), linear-gradient(160deg, #141928 0%, #0e111a 58%, #161b2b 100%)",
+    frame: "#818cf8",
+    glow: "rgba(129,140,248,.68)",
+    titleGrad: "linear-gradient(90deg, #a5b4fc, #7dd3fc, #f9a8d4, #818cf8, #a5b4fc)",
+    titleSub: "#c7d2fe",
+    accent: "#6366f1",
+    accentBorder: "rgba(129,140,248,.34)"
+  }
+];
+let currentThemeId = localStorage.getItem(THEME_KEY) || "crimson_galaxy";
+function applyTheme(id) {
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
+  currentThemeId = t.id;
+  localStorage.setItem(THEME_KEY, t.id);
+  const root = document.documentElement;
+  root.style.setProperty("--bg", t.bg);
+  root.style.setProperty("--card", t.card);
+  root.style.setProperty("--txt", t.txt);
+  root.style.setProperty("--muted", t.muted);
+  root.style.setProperty("--bg-layer", t.bgLayer);
+  root.style.setProperty("--frame-color", t.frame);
+  root.style.setProperty("--frame-glow", t.glow);
+  root.style.setProperty("--title-grad", t.titleGrad);
+  root.style.setProperty("--title-sub", t.titleSub);
+  root.style.setProperty("--accent", t.accent);
+  root.style.setProperty("--accent-border", t.accentBorder);
+  const bar = document.getElementById("themeBar");
+  if (bar) {
+    bar.querySelectorAll(".theme-chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.themeId === t.id);
+    });
+  }
+}
+function renderThemeBar() {
+  const bar = document.getElementById("themeBar");
+  if (!bar) return;
+  bar.innerHTML = `<span class="theme-label">🎨 Estilo visual:</span>` + THEMES.map(t => `
+    <button type="button" class="theme-chip ${t.id === currentThemeId ? "active" : ""}" data-theme-id="${t.id}" title="${t.name}">
+      <span class="theme-swatch" style="background:${t.swatch}"></span>
+      <span>${t.name}</span>
+    </button>
+  `).join("");
+  bar.querySelectorAll(".theme-chip").forEach(btn => {
+    btn.onclick = () => {
+      applyTheme(btn.dataset.themeId);
+      showToast(`🎨 Tema: ${btn.title}`);
+    };
+  });
+}
+
+renderThemeBar(); applyTheme(currentThemeId); applyLiteClass(); applyFastButton(); applyBgState(); applySfxState(); renderInfo(true);
 setInterval(updateTimerTexts, 1000);
 </script>
 </html>
